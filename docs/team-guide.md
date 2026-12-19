@@ -267,11 +267,15 @@ fvm flutter run --flavor dev -t lib/main_dev.dart
 fvm flutter build apk --release --flavor dev -t lib/main_dev.dart
 fvm flutter build apk --release --flavor prod -t lib/main_prod.dart
 
-# iOS dev IPA (copy the dev Firebase file first)
+# iOS dev IPA for TestFlight (copy the dev Firebase file first)
 cp ios/flavors/dev/GoogleService-Info.plist ios/Runner/GoogleService-Info.plist
 cp ios/flavors/dev/firebase_app_id_file.json ios/firebase_app_id_file.json
-fvm flutter build ipa --release --flavor dev -t lib/main_dev.dart --export-method ad-hoc
+fvm flutter build ipa --release --flavor dev -t lib/main_dev.dart
 ```
+
+:::warning[Do not pass `--export-method ad-hoc` for a TestFlight upload]
+The default export method (`app-store`) makes the two extensions (`NotificationService`, `ContentExtension`) carry the app's version and build number. With `ad-hoc`, they keep `1.0` / `1` from `project.pbxproj`, and App Store Connect sends **ITMS-90473: CFBundleVersion / CFBundleShortVersionString Mismatch** (build 2.52.4 (178) on 19 Dec 2026). Each upload also needs a build number that was not used before for that version: bump it in `pubspec.yaml` or pass `--build-number`.
+:::
 
 :::warning[Always test a release build before you ship]
 AGP 9 turns on stricter R8 rules. A release APK once got stuck on the splash screen while debug builds worked fine, because debug builds skip R8. See [Step 18](./agp9-r8-firebase.md). Install a **release** APK on a phone before you call a change done.
