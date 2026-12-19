@@ -1118,6 +1118,10 @@ Only changes that fix a build error, a launch failure or a crash caused by the u
 
 ## Commits on the branch
 
+:::note
+The hashes on this page are from before the [rebase on master](./rebase-on-master.md) on 19 Dec 2026. The new hashes are in the table on that page.
+:::
+
 `feat/flutter-3.50-upgrade`, 14 commits on top of `master` (`44d03c5f6`), one per step. Step 3 changed no files, and Steps 8 and 9 share one rule in `android/build.gradle`, so they are one commit. Not pushed yet.
 
 | Step | Commit | Message | Files |

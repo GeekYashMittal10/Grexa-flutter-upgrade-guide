@@ -20,6 +20,8 @@ Inme se kuch bhi zaroori nahi hai. App build hoti hai, chalti hai, analyze mein 
 |---|---|---|
 | [KGP warning](#kgp-warning-built-in-kotlin) | Partly | 3 plugins with no migrated release |
 | [compileSdk 35 override](#compilesdk-35-override) | Partly | `insta_assets_crop` is not maintained |
+| [Swift Package Manager warning (iOS)](#swift-package-manager-warning-ios) | No | 14 plugins without SPM support, WebEngage duplicate |
+| [Extension versions hardcoded](#extension-versions-hardcoded-in-projectpbxproj) | Yes | Nothing, small native change |
 | [Deprecated Android Kotlin APIs](#deprecated-android-kotlin-apis-in-our-code) | 2 of 3 | `EXTRA_INCOMING_NUMBER` needs a call-sync redesign |
 | [Lints (95 issues)](#lints-95-issues) | Yes | Nothing, it is a separate `Chore` PR |
 | [l10n deprecation in generated file](#l10n-deprecation-in-the-generated-file) | Yes | Fixed for real in Flutter 3.50.2; we stay on 3.50.0 |
@@ -88,6 +90,44 @@ Official guide: [Migrate to built-in Kotlin (app developers)](https://docs.flutt
 |---|---|---|
 | cronet_http | ✅ Yes | `pubspec.yaml` pins `cronet_http: ">=1.5.0 <1.6.0"` with the comment *"cronet_http 1.6.0+ requires Android minSdk 24; the app supports minSdk 23"*. Flutter 3.50 already moved the app to minSdk 24, so the reason is gone. 1.10.3 sets `compileSdkVersion 35` itself. It is part of the HTTP client (`native_dio_adapter`), so test network calls |
 | insta_assets_crop | ❌ No | 0.1.2 is the latest version and still says `compileSdk 31`. The package is not maintained. The override stays for it |
+
+## Swift Package Manager warning (iOS)
+
+Every iOS build prints:
+
+```text
+Swift Package Manager is currently disabled. Enabling Swift Package Manager will be required in a future version of Flutter.
+The following plugins do not support Swift Package Manager for ios:
+  - flutter_downloader
+  - flutter_image_compress_common
+  - flutter_libphonenumber_ios
+  - get_thumbnail_video
+  - insta_assets_crop
+  - objective_c
+  - cupertino_http
+  - open_file_ios
+  - patrol
+  - pdfx
+  - permission_handler_apple
+  - posthog_flutter
+  - sms_autofill
+  - video_compress
+This will become an error in a future version of Flutter.
+```
+
+**Why it comes:** Flutter 3.50 turns SPM on by default. We turned it **off** on purpose in `pubspec.yaml` (`flutter: config: enable-swift-package-manager: false`), because with SPM on, WebEngage was linked twice, once by CocoaPods and once by SPM. See [CocoaPods and SPM](./topics/cocoapods-and-spm.md).
+
+**What it needs:** the 14 plugins above must support SPM, and the WebEngage duplicate must be solved, before SPM can be turned on. Like the KGP warning, it fails only in a **future** Flutter version, not 3.50.
+
+## Extension versions hardcoded in `project.pbxproj`
+
+The two iOS extensions (`NotificationService`, `ContentExtension`) have `MARKETING_VERSION = 1.0` and `CURRENT_PROJECT_VERSION = 1` in `ios/Runner.xcodeproj/project.pbxproj` (18 build configurations, same on `master`). The app takes its version from `pubspec.yaml`.
+
+With the default `app-store` export this does not matter: all App Store builds up to 2.52.3 (177) were delivered without warnings. With `--export-method ad-hoc`, the extensions kept `1.0` / `1`, and App Store Connect sent **ITMS-90473** (version / build number mismatch) for 2.52.4 (178).
+
+**Today:** build TestFlight IPAs without `--export-method` (see [Team guide](./team-guide.md#4c-run-and-build)).
+
+**Proper fix (separate `Fix` PR):** make the extensions take the app's version. `$(FLUTTER_BUILD_NAME)` alone does not work there, because the extension targets only use the Pods `.xcconfig` files, not Flutter's `Generated.xcconfig`. Options: include `Generated.xcconfig` for the extension targets, or a build-phase script that copies the app's version into them.
 
 ## Deprecated Android Kotlin APIs in our code
 
