@@ -1,0 +1,50 @@
+:root {
+  --ifm-color-primary: #5b3fd6;
+  --ifm-color-primary-dark: #4f33c8;
+  --ifm-color-primary-darker: #4a30bd;
+  --ifm-color-primary-darkest: #3d289b;
+  --ifm-color-primary-light: #6d54db;
+  --ifm-color-primary-lighter: #775fde;
+  --ifm-color-primary-lightest: #9581e6;
+  --ifm-code-font-size: 92%;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.08);
+  --grexa-card-bg: #f6f4fe;
+  --grexa-card-border: #e3ddfb;
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #a594f2;
+  --ifm-color-primary-dark: #8f7bee;
+  --ifm-color-primary-darker: #846eec;
+  --ifm-color-primary-darkest: #6247e6;
+  --ifm-color-primary-light: #bbadf6;
+  --ifm-color-primary-lighter: #c6baf7;
+  --ifm-color-primary-lightest: #e6e0fc;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  --grexa-card-bg: #1f1b2e;
+  --grexa-card-border: #352d55;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.compare figure {
+  margin: 0;
+  text-align: center;
+}
+
+.compare img {
+  border: 1px solid var(--grexa-card-border);
+  border-radius: 10px;
+  max-height: 560px;
+}
+
+.compare figcaption {
+  font-size: 0.9rem;
+  margin-top: 0.4rem;
+  color: var(--ifm-color-emphasis-700);
+}
