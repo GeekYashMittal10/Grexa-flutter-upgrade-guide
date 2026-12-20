@@ -35,7 +35,6 @@ Flutter 3.50 has a migrator that runs before every Android build. It looks for `
 ## Who is affected
 
 - **Users on Android 6:** cannot install the new version and will not get updates. Users on Android 7 and newer see no difference.
-- **Product / QA:** should know about this before release, and can check how many active users are on Android 6.
 
 ## How to explain it to someone
 

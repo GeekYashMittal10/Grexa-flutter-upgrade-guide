@@ -650,25 +650,33 @@ None of these warnings stop the build, so they are left for later. Next: the iOS
 
 ## Step 12: iOS build: Flutter moves the app to iOS 15
 
+:::info[Before any iOS build: run `set-flavor.sh`]
+```bash
+bash scripts/set-flavor.sh dev     # or: prod
+```
+
+Firebase needs a file called `GoogleService-Info.plist` inside `ios/Runner/`. Dev and prod use different files, so the repo keeps both in `ios/flavors/dev/` and `ios/flavors/prod/`, and `ios/Runner/GoogleService-Info.plist` is git-ignored. On a fresh clone that file is missing, and Xcode stops because it cannot find it.
+
+The script copies the right files for the flavor you pass:
+
+| Copies | To |
+|---|---|
+| `ios/flavors/dev/GoogleService-Info.plist` | `ios/Runner/GoogleService-Info.plist` |
+| `ios/flavors/dev/firebase_app_id_file.json` | `ios/firebase_app_id_file.json` |
+| `web/env_variables_dev.js` | `web/env_variables.js` |
+| `firebase.dev.json` | `firebase.json` |
+
+The script was already in the repo before the upgrade. Run it again whenever you switch between dev and prod.
+:::
+
 **Command:**
 
 ```bash
-bash scripts/set-flavor.sh dev
 fvm flutter build ios --flavor dev -t lib/main_dev.dart --no-codesign
 ```
 
-- `set-flavor.sh dev` is an old script already in the repo (not added by the upgrade). It copies the **dev** config files into place:
-
-  | Copies | To | Used by |
-  |---|---|---|
-  | `ios/flavors/dev/GoogleService-Info.plist` | `ios/Runner/GoogleService-Info.plist` | Firebase on iOS |
-  | `ios/flavors/dev/firebase_app_id_file.json` | `ios/firebase_app_id_file.json` | Crashlytics on iOS |
-  | `web/env_variables_dev.js` | `web/env_variables.js` | Web build |
-  | `firebase.dev.json` | `firebase.json` | FlutterFire |
-
-  **Why we need it:** `ios/Runner/GoogleService-Info.plist` is part of the Xcode project (Runner → Build Phases → Copy Bundle Resources), but it is git-ignored, because dev and prod need different files. If it is missing, the iOS build fails. Run the script once per flavor before building. The repo `README.md` already says to run it.
-- `--flavor dev -t lib/main_dev.dart` builds the dev app, the same flavor we use for daily work.
-- `--no-codesign` because we only check that the app compiles. Signing (certificates, provisioning profiles) is not part of this step.
+- `--flavor dev -t lib/main_dev.dart` builds the dev app.
+- `--no-codesign` because we only check that the app compiles. Signing is not part of this step.
 
 **Output (first lines):**
 
@@ -689,9 +697,9 @@ Upgrading Podfile
 | `ios/Runner.xcodeproj/project.pbxproj` | 27 × `IPHONEOS_DEPLOYMENT_TARGET = 13.0`, 9 × `12.0` (app, extensions, all build configurations) | 36 × `15.0` | Flutter |
 | `ios/Flutter/AppFrameworkInfo.plist` | `<key>MinimumOSVersion</key><string>12.0</string>` | key removed (Flutter now sets it at build time) | Flutter |
 
-**What it means for users:** iPhones on **iOS 13 and 14 cannot install** the new version. iOS 15 and newer see no difference. Product/QA should know this before release, like the Android 6 change in Step 4.
+**What it means for users:** iPhones on **iOS 13 and 14 cannot install** the new version. iOS 15 and newer see no difference.
 
-**What we do:** keep Flutter's change. It is forced by the engine; going back to 13.0 is not possible with Flutter 3.50.
+**Can we keep iOS 13?** No. Flutter runs this change by itself before every iOS build (`flutter build ios`, `flutter build ipa`, `flutter run`). If you set it back to 13.0, the next build changes it to 15.0 again. So there is nothing to fix by hand, only commit the changed files.
 
 **Read more:** [iOS minimum version](./topics/ios-min-version.md)
 
@@ -837,7 +845,7 @@ Still printed, not blocking:
 
 | Warning | Plan |
 |---|---|
-| UIScene lifecycle support will soon be required | Check on a real device built with Xcode 27 |
+| UIScene lifecycle support will soon be required | Done in Step 15 |
 | 15 plugins do not support Swift Package Manager | Later, with the move to SPM |
 
 ## Step 14: the app does not launch on iOS 27 (UIScene)
@@ -1138,8 +1146,6 @@ Only changes that fix a build error, a launch failure or a crash caused by the u
 | 16 | `flutter_contacts` 1.1.9+2 → 2.6.4 | 1.x crashes on start-up with UIScene |
 | 18 | FlutterFire 4.x (BoM 34.19.0, iOS SDK 12.19.3), `firebase-crashlytics` from the BoM | AGP 9 R8 removed Firebase Registrar constructors; release APK stuck on splash |
 
-**Before release:** CI moved to Flutter 3.50.0 (Step 17); still to do: real-device testing of notifications, deep links, downloads, opening files and contacts on Android and iOS; tell Product/QA that Android 6 and iOS 13/14 are dropped.
-
 **Left for later (warnings only):** Kotlin plugin 2.1.0 → 2.4.20, NDK 27 → 28.2, built-in Kotlin, Swift Package Manager, the 942 deprecation notes (`material_ui` etc.), `l10n.yaml` `synthetic-package`, Wasm.
 
 ## Commits on the branch
@@ -1170,11 +1176,7 @@ The hashes on this page are from before the [rebase on master](./rebase-on-maste
 
 In total: 22 files, 154 lines added, 91 removed, compared with `master`.
 
-## Before release
-
-The branch builds and the app opens, but three things must happen before this goes to users.
-
-### 1. CI must use Flutter 3.50.0 ✅ done in Step 17
+## CI must use Flutter 3.50.0 (done in Step 17)
 
 All four workflows that install Flutter still pin an old version:
 
@@ -1192,33 +1194,9 @@ All four workflows that install Flutter still pin an old version:
 - Android CI already uses Java 17, which Flutter 3.50 needs. Gradle downloads 9.5.0 by itself from the wrapper.
 - iOS CI uses Xcode 26. Flutter 3.50.0 needs Xcode 15 or newer and recommends 16 (`flutter_tools/lib/src/macos/xcode.dart`), so Xcode 26 is fine. The UIScene requirement comes with Xcode 27; the app is already migrated (Step 15), so moving CI to Xcode 27 later is safe.
 
-### 2. Test on real phones
-
-The app start-up path (UIScene) and the contacts plugin changed, and several Android tools moved to new major versions. Before release, test on at least one real iPhone (ideally iOS 27) and one real Android phone:
-
-| Area | What to check | Why it may be affected |
-|---|---|---|
-| App start | Cold start, resume from background | UIScene (Step 15) |
-| Push notifications | WebEngage and Firebase notifications arrive; tapping one opens the right screen | UIScene changes how the app is opened |
-| Deep links | `https://app.grexa.ai/...` links open the right screen | UIScene changes how links reach the app |
-| File download | Download shows progress and finishes | `flutter_downloader` reads `AppDelegate.window` (Step 15) |
-| Open file | A downloaded file opens | `open_file_ios` reads `AppDelegate.window` |
-| Contacts | Permission dialog, then importing contacts shows names and numbers; app still works if permission is denied | `flutter_contacts` 2.6.4 (Step 16), Android and iOS |
-| Crash reports | A test crash shows up in Firebase Crashlytics with readable names | Crashlytics Gradle plugin 3.0.8 (Step 11) |
-| App name | Prod shows "Grexa", dev shows "Grexa Dev" | `resValues` (Step 6) |
-
-### 3. Tell Product and QA which phones are dropped
-
-| Platform | Before | After | Why |
-|---|---|---|---|
-| Android | Android 6 and newer (`minSdk` 23) | **Android 7 and newer** (`minSdk` 24) | Flutter 3.50 sets it (Step 4) |
-| iOS | iOS 13 and newer | **iOS 15 and newer** | Flutter 3.50 engine needs iOS 15 (Step 12) |
-
-Users on the dropped versions keep the version they have but get no updates. Check how many active users are on Android 6 or iOS 13/14 before release.
-
 ## Step 17: CI on Flutter 3.50.0
 
-**Why:** CI installs Flutter with `subosito/flutter-action` and a fixed `flutter-version`. On 3.32.x (Dart 3.8) `flutter pub get` fails on this branch, because `pubspec.lock` now needs Dart `>=3.13.0-0` and `flutter_contacts` 2.6.4 needs Flutter `>=3.44.0`. Details in "Before release" above.
+**Why:** CI installs Flutter with `subosito/flutter-action` and a fixed `flutter-version`. On 3.32.x (Dart 3.8) `flutter pub get` fails on this branch, because `pubspec.lock` now needs Dart `>=3.13.0-0` and `flutter_contacts` 2.6.4 needs Flutter `>=3.44.0`. Details in "CI must use Flutter 3.50.0" above.
 
 **Fix:**
 

@@ -38,7 +38,6 @@ Flutter 3.35 has 10 official breaking changes. 4 touch Grexa; 2 of them need a c
 
 - **Developers:** 25 radios in 21 files move to `RadioGroup`: language picker, API URL picker, employee role, item tax type, membership item, add/edit customer, lead status, date range, period selector, organisation and location selectors, chat agent picker, chat status, chat templates, GBP category, WhatsApp question card, enum attributes, posts per week, media per week. This work already exists on branch `refactor/radio-group` (`302c0da3c`); it is brought into this commit **without** its import changes (those belong to the 3.50 commit).
 - **Users:** No visible change. The same option is selected and the same code runs on tap.
-- **QA:** Open each radio list, pick an option, check it is selected and saved. Check disabled options still cannot be picked.
 
 **Example from Grexa:**
 

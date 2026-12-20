@@ -58,6 +58,7 @@ fvm flutter doctor      # fix anything with ✗
 fvm flutter clean
 fvm flutter pub get
 fvm dart run build_runner build
+bash scripts/set-flavor.sh dev     # copies the dev Firebase files, see Step 12
 cd ios && pod install --repo-update && cd ..
 fvm flutter run --flavor dev -t lib/main_dev.dart
 ```

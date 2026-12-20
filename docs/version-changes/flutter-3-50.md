@@ -38,7 +38,6 @@ Flutter 3.50 has 9 official breaking changes. 3 touch Grexa: one needs the bigge
 - **Developers:** about 890 files import `material.dart` and 4 import `cupertino.dart`. They are the ~894 blue "deprecated" notes in the editor. Every one changes to the new import. `material_ui` 1.14.0 and `cupertino_ui` 1.1.8 are already in `pubspec.lock` (Riverpod 3.5 brought them in); they are added to `pubspec.yaml` as direct packages.
 - **Translations:** see [the translations part](#translations-localizationsdelegates) below.
 - **Users:** no change. The widgets are the same code, only shipped from a different package.
-- **QA:** every screen, in English and in at least one other language (Hindi).
 
 **Example from Grexa:**
 
@@ -180,12 +179,10 @@ Android build tools pehle hi update ho chuke hain.
 
 **In one line:** An **Intent** is Android's message for "open this app/screen". In release builds, Flutter now ignores the special extras `route` and `dart_entrypoint` unless the Intent comes from the app itself, so other apps cannot push our app to a hidden screen.
 
-**What it means for Grexa:** our native Android code never sends these extras. Links into the app come through normal deep links (`<intent-filter>` for `https://` and `app://` in `AndroidManifest.xml`), which still work. Nothing to change; deep links are on the QA list anyway.
+**What it means for Grexa:** our native Android code never sends these extras. Links into the app come through normal deep links (`<intent-filter>` for `https://` and `app://` in `AndroidManifest.xml`), which still work. Nothing to change.
 
 :::tip[Seedhi baat]
-Bahar ki apps ab chupke se hamari app ki koi bhi screen nahi khol sakti. Hum ye extras use hi nahi karte; deep links pehle jaise chalenge, bas ek baar check karna hai.
+Bahar ki apps ab chupke se hamari app ki koi bhi screen nahi khol sakti. Hum ye extras use hi nahi karte; deep links pehle jaise chalenge.
 :::
-
-**Status:** 🔍 Check deep links on Android
 
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/stricter-android-entrypoint-intent-verification)

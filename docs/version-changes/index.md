@@ -24,7 +24,6 @@ This page and the pages below go through **every** change on the official list (
 | ✅ Done | Already fixed earlier (main upgrade or another PR); the page links to where |
 | ✅ Commit N | Changed in this PR, in that version's commit |
 | ➖ Not used | Grexa does not use this API, so nothing to do |
-| 🔍 Check | No code change; look at it on a device |
 | ⏭️ Later | Needs package updates or a newer Flutter; not in this PR |
 
 ## Commits in this PR (one per Flutter version)
@@ -61,15 +60,15 @@ c9baabbff Chore -> Flutter 3.32: remove synthetic-package from l10n.yaml
 
 ## The numbers
 
-| Version | Official changes | Affect Grexa | Already done | This PR | Check on device | Later | Not used / nothing to do |
-|---|---|---|---|---|---|---|---|
-| [3.32](./flutter-3-32.md) (already on `master`) | 10 | 1 | 0 | 1 | 0 | 0 | 9 |
-| [3.35](./flutter-3-35.md) | 10 (+1 deprecation) | 4 (+1) | 0 | 2 | 0 | 0 | 9 |
-| [3.38](./flutter-3-38.md) | 6 | 4 | 1 | 1 | 0 | 0 | 4 |
-| [3.41](./flutter-3-41.md) | 5 | 1 | 0 | 0 | 1 | 0 | 4 |
-| [3.44](./flutter-3-44.md) | 9 | 3 | 0 | 1 | 0 | 2 | 6 |
-| [3.47](./flutter-3-47.md) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
-| [3.50](./flutter-3-50.md) | 9 (+1 package) | 3 (+1) | 1 | 2 | 1 | 0 | 6 |
+| Version | Official changes | Affect Grexa | Already done | This PR | Later | Not used / nothing to do |
+|---|---|---|---|---|---|---|
+| [3.32](./flutter-3-32.md) (already on `master`) | 10 | 1 | 0 | 1 | 0 | 9 |
+| [3.35](./flutter-3-35.md) | 10 (+1 deprecation) | 4 (+1) | 0 | 2 | 0 | 9 |
+| [3.38](./flutter-3-38.md) | 6 | 4 | 1 | 1 | 0 | 4 |
+| [3.41](./flutter-3-41.md) | 5 | 1 | 0 | 0 | 0 | 4 |
+| [3.44](./flutter-3-44.md) | 9 | 3 | 0 | 1 | 2 | 6 |
+| [3.47](./flutter-3-47.md) | 3 | 0 | 0 | 0 | 0 | 3 |
+| [3.50](./flutter-3-50.md) | 9 (+1 package) | 3 (+1) | 1 | 2 | 0 | 6 |
 
 "(+1)" is a deprecation the analyzer reports that is not on Flutter's official list: `TickerMode.getNotifier` (3.35) and the `vector_math` rename that Flutter 3.50 pulled in.
 

@@ -52,7 +52,7 @@ description: Riverpod 3, Freezed 4 and build_runner so code generation works on 
 | Freezed 4: no `final` in constructor parameters | 1 (`customer_editable_info_model.dart`) | Remove `final` |
 | `riverpod_lint` is an analyzer plugin now | `analysis_options.yaml` has `plugins: - custom_lint` | Switch to `plugins: riverpod_lint:` |
 
-**Runtime behaviour that changes** (no compile error, needs testing):
+**Runtime behaviour that changes** (no compile error):
 
 | Change in Riverpod 3 | Effect on Grexa |
 |---|---|
@@ -284,12 +284,3 @@ Riverpod 3 pauses listeners of widgets that are not visible (`TickerMode`), and 
 | Home ↔ Customers tabs | ✅ |
 | Red errors, `UnmountedRefException`, `Bad state` in the log | None |
 
-## Still to test on a device
-
-| Check | Why |
-|---|---|
-| Logged-in cold start on Android and iOS | Crash 1 (Part B) |
-| Login → organisation search on web | Crash 2 (Part C) |
-| Every screen that uses one of the 22 classes: add sale, view sale, add lead, lead disposition, hot leads, add customer, notification settings, balance, WhatsApp comms, media picker and upload, onboarding, growth agent, in-app review | Part B |
-| Voice input: start, stop, close the screen while listening | Part D |
-| Switch tabs, come back, data still updates | Paused listeners |

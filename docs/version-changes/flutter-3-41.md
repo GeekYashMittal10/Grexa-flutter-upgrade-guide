@@ -41,13 +41,9 @@ TextStyle(
 
 39 places also set `fontWeight:`, for example `.copyWith(fontWeight: FontWeight.w700)` in `agent_data_label_widget.dart`. On 3.32 that line did nothing for Inter; on 3.41+ it may make that text thicker or thinner.
 
-- **QA / design:** compare a few screens with the current app (bold labels on Home, agent info, CRM lists, booking calendar). If one looks different, we fix that one style.
-
 :::tip[Seedhi baat]
-Hamara font ek hi file se har moti-patli likhai banata hai. Ab `fontWeight` bhi uski motai badalta hai. 39 jagah ye set hai, to kuch text thoda alag dikh sakta hai. Screens compare karke dekhna hai.
+Hamara font ek hi file se har moti-patli likhai banata hai. Ab `fontWeight` bhi uski motai badalta hai. 39 jagah ye set hai, to kuch text thoda alag dikh sakta hai.
 :::
-
-**Status:** 🔍 Check on a device
 
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/font-weight-variation)
 

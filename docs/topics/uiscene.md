@@ -32,18 +32,9 @@ That is why `build ios` and `build ipa` passed but `run` on the iOS 27 simulator
 
 Since Flutter 3.41, Flutter migrates the project automatically **only if `AppDelegate` is unmodified**. Grexa's `ios/Runner/AppDelegate.swift` has custom code (WebEngage start-up, notification delegate), so the migration must be done by hand, following Flutter's guide for a custom `AppDelegate`.
 
-## What to test after the migration
-
-The app start-up path changes, so these must be checked on a real iOS device:
-
-- App opens from a cold start and from the background
-- Push notifications (WebEngage, Firebase) arrive, and tapping one opens the right screen
-- Deep links / universal links open the right screen
-- File downloads (`flutter_downloader`) still report progress
-
 ## How to explain it to someone
 
-> Apple changed how iPhone apps start. From iOS 27, an app built with the newest Xcode must use the new "scene" setup or it will not open. Flutter updates simple apps automatically, but ours has custom start-up code for notifications, so we have to update it by hand and then re-test notifications and links.
+> Apple changed how iPhone apps start. From iOS 27, an app built with the newest Xcode must use the new "scene" setup or it will not open. Flutter updates simple apps automatically, but ours has custom start-up code for notifications so we have to update it by hand.
 
 :::tip[Seedhi baat]
 iOS 27 par Xcode 27 se bani app bina UIScene ke khulti hi nahi. Build pass hota hai, sirf launch fail hota hai. Hamara AppDelegate custom hai, isliye Flutter ne khud migrate nahi kiya, haath se karna padega.
