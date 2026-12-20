@@ -657,7 +657,16 @@ bash scripts/set-flavor.sh dev
 fvm flutter build ios --flavor dev -t lib/main_dev.dart --no-codesign
 ```
 
-- `set-flavor.sh dev` copies the dev Firebase/PostHog config files into place. They are git-ignored, so nothing shows in `git status`.
+- `set-flavor.sh dev` is an old script already in the repo (not added by the upgrade). It copies the **dev** config files into place:
+
+  | Copies | To | Used by |
+  |---|---|---|
+  | `ios/flavors/dev/GoogleService-Info.plist` | `ios/Runner/GoogleService-Info.plist` | Firebase on iOS |
+  | `ios/flavors/dev/firebase_app_id_file.json` | `ios/firebase_app_id_file.json` | Crashlytics on iOS |
+  | `web/env_variables_dev.js` | `web/env_variables.js` | Web build |
+  | `firebase.dev.json` | `firebase.json` | FlutterFire |
+
+  **Why we need it:** `ios/Runner/GoogleService-Info.plist` is part of the Xcode project (Runner → Build Phases → Copy Bundle Resources), but it is git-ignored, because dev and prod need different files. If it is missing, the iOS build fails. Run the script once per flavor before building. The repo `README.md` already says to run it.
 - `--flavor dev -t lib/main_dev.dart` builds the dev app, the same flavor we use for daily work.
 - `--no-codesign` because we only check that the app compiles. Signing (certificates, provisioning profiles) is not part of this step.
 
