@@ -63,12 +63,54 @@ E flutter : Unhandled Exception: [core/no-app] No Firebase App '[DEFAULT]' has b
 
 ## Kyun hua
 
-1. Firebase creates its Registrars by **reflection**. No code calls `new CrashlyticsRegistrar()` directly, so R8 keeps that constructor only if a keep rule says so.
-2. Our Firebase version had this rule: `-keep class * implements ComponentRegistrar`
-   - **AGP 8:** this rule kept the class **and** its empty constructor.
-   - **AGP 9:** it keeps only the class. The constructor must be named: `{ void <init>(); }`.
-3. So after the AGP 9 upgrade, R8 deleted the constructor → Firebase could not start → the app never left the splash screen.
-4. Debug builds do not run R8, so debug worked and hid the problem.
+### 1. Firebase needs a constructor that nobody calls in code
+
+Firebase creates its Registrars by **reflection** (from the class name). No code anywhere writes `new CrashlyticsRegistrar()`. So for R8 this constructor looks **unused**, and R8 keeps it only if a keep rule says so.
+
+### 2. Firebase's keep rule did not name the constructor
+
+Every Firebase library ships its own keep rule. Our Firebase version (`firebase-components` 18.0.0) had:
+
+```proguard
+-keep class * implements com.google.firebase.components.ComponentRegistrar
+```
+
+This says "keep every Registrar **class**". It says nothing about the constructor.
+
+### 3. AGP 9 reads this rule more strictly
+
+| | What `-keep class X` keeps |
+|---|---|
+| **AGP 8** | The class **and**, as a bonus, its empty constructor |
+| **AGP 9** | Only the class. For the constructor the rule must say `-keep class X { void <init>(); }` |
+
+**Why did Google change this?** The AGP 9 release notes say the new default (`android.r8.strictFullModeForKeepRules=true`) *"allows R8 to keep less"*. Keeping less code means a smaller app. The cost is that keep rules must now name exactly what they need.
+
+So Firebase's rule worked on AGP 8 only because of that bonus. On AGP 9 the bonus is gone.
+
+### 4. Without the constructor, the app cannot start
+
+```text
+App starts → Firebase tries new CrashlyticsRegistrar() → constructor is gone
+  → NoSuchMethodException → Firebase does not start
+  → our start-up code throws → splash screen is never removed
+```
+
+The app does not crash and close. It just stays on the splash screen, because the code that removes the splash never runs.
+
+### 5. Why we did not see it for a while
+
+All our checks after the AGP 9 upgrade used **debug** runs (`flutter run`). Debug does not run R8, so the constructor was never deleted there. The problem appeared only when we built the first **release** APK.
+
+### 6. Only Firebase was affected
+
+We built the release APK twice, with the old and the new behaviour, and compared the list of code R8 deleted. Only 20 extra constructors were deleted with the new behaviour:
+
+| Library | Constructors | Problem? |
+|---|---|---|
+| Firebase | 13 | **Yes**: the Registrars. This is the bug |
+| PostHog | 6 | No: they are created with normal `new`, so nothing calls the deleted ones |
+| Play Services Tasks | 1 | No: only used by the deleted Firebase code |
 
 :::tip[Seedhi baat]
 AGP 9 mein R8 strict ho gaya. Purane Firebase ka rule constructor ko bachata nahi tha, isliye release APK mein woh delete ho gaya. Firebase start nahi hua, app splash pe atak gaya. Debug mein R8 chalta hi nahi, isliye wahan sab theek tha.
@@ -76,13 +118,34 @@ AGP 9 mein R8 strict ho gaya. Purane Firebase ka rule constructor ko bachata nah
 
 ## Solution kya hai: FlutterFire 4.x
 
-Newer Firebase (Firebase BoM 34) already ships the correct rule:
+### Why upgrading fixes it
+
+Firebase fixed its own rule in `firebase-components` **18.0.1**. The fixed rule names the constructor:
 
 ```proguard
 -keep class * implements com.google.firebase.components.ComponentRegistrar { void <init>(); }
 ```
 
-FlutterFire 4.x uses BoM 34, so we upgraded:
+But we could not get 18.0.1 by itself. The version comes through this chain:
+
+```text
+firebase_core 3.15.2 → Firebase BoM 33.16.0 → firebase-components 18.0.0   (old rule)
+firebase_core 4.15.2 → Firebase BoM 34.19.0 → firebase-components 19.0.0   (fixed rule)
+```
+
+FlutterFire moved to BoM 34 in `firebase_core` **4.0.0**. So the way to get the fixed rule is FlutterFire 4.x.
+
+### The options we had
+
+| Option | Why we did or did not pick it |
+|---|---|
+| Turn strict mode off (`android.r8.strictFullModeForKeepRules=false`) | Works, but it changes R8 for **every** library in the app, not only Firebase. It is meant as a temporary switch |
+| Write our own keep rule in `proguard-rules.pro` | Works, but it is our own code that copies Firebase's job, and we must remember to remove it later |
+| **Upgrade FlutterFire to 4.x** | ✅ Picked. Firebase's own rule is fixed, no extra code in our app, and Firebase is up to date |
+
+We took **4.x**, not 5.x, because 4.x is the smallest jump that has the fix. 5.x brings another Firebase major version (BoM 35, iOS SDK 13), which is a separate upgrade.
+
+### What changed
 
 | Package | Before | After |
 |---|---|---|
@@ -93,7 +156,7 @@ FlutterFire 4.x uses BoM 34, so we upgraded:
 | `firebase_performance` | 0.10.1+10 | 0.11.7 |
 | `firebase_remote_config` | 5.5.0 | 6.7.1 |
 
-BoM 34 removed the `-ktx` libraries, so our native Android code changes one line:
+Our native Android code (`ApiClient.kt`, the after-call popup) calls `FirebaseCrashlytics.getInstance()` directly, so the app needs the Crashlytics Android library itself. It used `firebase-crashlytics-ktx`, which BoM 34 removed. We switched to the main library, and take its version from the **same BoM** FlutterFire uses, so the two can never get out of step:
 
 ```diff title="android/app/build.gradle"
 -    implementation 'com.google.firebase:firebase-crashlytics-ktx:19.4.3'
@@ -101,9 +164,7 @@ BoM 34 removed the `-ktx` libraries, so our native Android code changes one line
 +    implementation 'com.google.firebase:firebase-crashlytics'
 ```
 
-No other code change was needed. What changed inside Firebase is on [Firebase SDK changes](./firebase-sdk-changes.md).
-
-**Why not just turn the strict mode off?** `android.r8.strictFullModeForKeepRules=false` in `gradle.properties` also works, but it changes R8 for every library. Upgrading Firebase fixes it at the source.
+No Dart code changed. What else changed inside Firebase is on [Firebase SDK changes](./firebase-sdk-changes.md).
 
 ## If you hit these while updating
 

@@ -1,62 +1,62 @@
 ---
 sidebar_position: 6
-title: "Rebase on master (19 Dec 2026)"
-description: How the 5-branch stack was moved onto the latest master, which conflicts came, how each was resolved, and the new commit hashes.
+title: "Rebase on master"
+description: How to move the upgrade branches onto a newer master, and how to resolve each kind of conflict.
 ---
 
-# Rebase on master (19 Dec 2026)
+# Rebase on master
 
-While the upgrade PRs were open, `master` got 7 new commits. The whole stack of 5 branches was moved on top of the new `master` (`e6bd257f0`) in one go.
+While the upgrade is in review, `master` keeps getting new commits. This page shows how to move the upgrade branches on top of the new `master`, and how to fix the conflicts that come.
 
-:::tip[Seedhi baat]
-Master ke 7 commits upgrade ke khilaaf nahi the, har jagah dono changes rakhe. Sirf 3 jagah conflict aaya: contacts permission (master wala liya), Freezed files (`build_runner` se dobara banayi), aur Add customer ke radio (master ke naye code par RadioGroup dobara lagaya). Saari 5 branches par 0 analyze errors, release APK aur iOS build dono chale.
-:::
+## Concepts you need
 
-## The 7 commits on master
+**Rebase.** Takes your commits and replays them, one by one, on top of a newer `master`. The result looks as if you had started your work from the new `master`. Each replayed commit gets a **new hash**.
 
-| Commit | What it did | Touched upgrade files? |
-|---|---|---|
-| `df8cea426` Logout crash fix (#1366) | `login_via_otp_screen`: `.last` → `.lastOrNull`; `configure_ai_agents`: null plan guard | Yes, only imports on our side |
-| `a5e59c98f` Exclude suggested data (#1344) | 4 onboarding models get `@JsonKey(includeToJson: false)`, generated with Freezed 3 | Yes, generated files |
-| `9fd0feef6` WebEngage web event fix (#1368) | `EventClient` WebEngage code from static to instance, read through `eventClientProvider` | Yes, Riverpod 3 file |
-| `e846574de` Offering step min 5 (#1332) | ARB text, validator, widget, `pubspec` version 2.52.0+178 | Yes, l10n and `pubspec.yaml` |
-| `7925144cf` Contacts permission via permission_handler (#1363) | `FlutterContacts.requestPermission()` → `Permission.contacts.request()` | Yes, `flutter_contacts` 2.6.4 file |
-| `78b05014e` Paid customer amount compulsory (#1345) | `add_customer_widget` redesigned, radios moved to `_buildRadioListTile()` with `groupValue` | Yes, RadioGroup file |
-| `e6bd257f0` Meetings step reload on resume (#1335) | `WidgetsBindingObserver` reloads meetings when the app comes back | Only imports |
+**Stacked branches.** The upgrade is split into several branches, each built on the one below it. `git rebase --update-refs` rebases the top branch and moves every branch in between with it, so one command moves the whole stack.
 
-## How it was done
+**Conflict.** When `master` and your commit changed the same lines, Git stops and asks you to pick. You fix the file, then continue.
 
-Backup tags first, so the old tips can always come back:
+**`--force-with-lease`.** A rebase rewrites history, so a normal push is refused. `--force-with-lease` pushes anyway, but **refuses** if someone else pushed to that branch in the meantime, so nobody's work is overwritten.
+
+**Generated files.** `*.g.dart`, `*.freezed.dart` and the l10n files are written by tools (`build_runner`, `gen-l10n`), not by people. They are never merged by hand: you make them again with the tool.
+
+## Steps
+
+### 1. Make backup tags
+
+If anything goes wrong, you can go back to the old branch tips:
 
 ```bash
-for b in feat/flutter-3.50-upgrade chore/flutter-3.50-package-upgrades chore/riverpod-3 \
-         chore/flutter-3.50-version-changes chore/flutter-3.50-go-router-and-lints; do
+for b in <every branch in the stack>; do
   git tag -f backup/pre-rebase-$(echo $b | tr / -) $b
 done
 ```
 
-Then one rebase from the top branch. `--update-refs` moves the 4 branches in between too:
+### 2. Rebase from the top branch
 
 ```bash
 git checkout master && git pull --ff-only origin master
-git checkout chore/flutter-3.50-go-router-and-lints
+git checkout <top branch of the stack>
 git rebase --update-refs master
 ```
 
-## The 3 conflicts
+### 3. Resolve conflicts
 
-### 1. `permission_service.dart` (commit "flutter_contacts 2.6.4")
+| Conflict in | Do this | Why |
+|---|---|---|
+| `*.g.dart`, `*.freezed.dart` | Take either side, finish the rebase, then run `fvm dart run build_runner build` | They are generated. `master` may have made them with an older generator (for example Freezed 3) and we with a newer one (Freezed 4). Running the tool makes them correct for both changes |
+| l10n generated files | Merge the `.arb` files, then run `fvm flutter gen-l10n` | Same reason: the `.arb` files are the source |
+| `pubspec.lock` | Take one side, then run `fvm flutter pub get` | The lock file is made from `pubspec.yaml`. If `pubspec.yaml` merged cleanly, `pub get` writes the right lock |
+| Normal Dart files | Merge by hand. Keep **both** changes, and apply the upgrade's rule to `master`'s new code | `master`'s change is a real feature or fix. Copying back our old version would lose it |
 
-| | Code |
-|---|---|
-| Ours | `FlutterContacts.permissions.request(PermissionType.read)` (2.6.4 API) |
-| Master | `Permission.contacts.request()` from `permission_handler`, opens Settings when permanently denied |
+To continue after fixing a conflict:
 
-**Took master's version.** It no longer imports `flutter_contacts` in this file, so our API change is not needed there. `PERMISSION_CONTACTS=1` is already in `ios/Podfile`. Our 2.6.4 change in `contact_book.dart` stays.
+```bash
+git add <files>
+git rebase --continue
+```
 
-### 2. Onboarding Freezed / `.g.dart` files (commit "Riverpod 3, Freezed 4")
-
-Master's files were generated with **Freezed 3**, ours with **Freezed 4**. Generated files are never merged by hand:
+For generated files, the commands are:
 
 ```bash
 git checkout --theirs -- <conflicted generated files>
@@ -64,11 +64,7 @@ fvm flutter pub get
 fvm dart run build_runner build
 ```
 
-Only the 7 conflicted files changed. Check: the `suggested…` fields appear only in `fromJson`, not in `toJson`, so master's change came through.
-
-### 3. `add_customer_widget.dart` (commit "Radio to RadioGroup")
-
-Master rewrote the radios into a helper that still uses `groupValue` / `onChanged` on each `RadioListTile`. Copying our old block back would have lost master's new design, so RadioGroup was applied again on master's code:
+**Example: a normal Dart file.** `master` rewrote the Add customer radios into a helper that still used `groupValue` / `onChanged` on each `RadioListTile`. Our upgrade had moved radios to `RadioGroup`. Taking our old block would have lost `master`'s new design, so `RadioGroup` was applied again on `master`'s code:
 
 **Before (master)**
 
@@ -110,79 +106,44 @@ RadioGroup<AddCustomerMode>(
 
 The helper lost `groupValue` and `onChanged`.
 
-### Merged without conflict, checked by hand
+**Example: taking master's side.** `master` changed the contacts permission to use `permission_handler` (`Permission.contacts.request()`), while our upgrade had changed the same line to the `flutter_contacts` 2.6.4 API. `master`'s version no longer uses `flutter_contacts` in that file, so our change was not needed there and we took `master`'s.
 
-`we_initialize_and_user_identify_provider.dart` now has both: master's `await ref.read(eventClientProvider).initializeWebEngage()` (reads `ref` **before** the `await`, so it is safe on Riverpod 3) and our `ref.container.read(userIdentifyProvider(...))` after it.
+**Check files that merged without a conflict too.** Git can merge two changes cleanly that still do not fit together. For example, `master` added an `await` in a provider that the upgrade had changed for Riverpod 3. The merged file kept both, and the `ref` was read **before** the `await`, so it is safe on Riverpod 3. Read such files once.
 
-## An old mistake found on the way
+### 4. Check generated files on each branch
 
-After the rebase, `build_runner` changed 5 `.g.dart` files on the top branch, only the debug hash line:
+After the rebase, run on each branch tip:
 
-```text
--    r'6a973a478efd3ca32e15f61ba48ce2f26444386d';
-+    r'892fb84b849f64e10ef6ed1c7ad6059690d723aa';
+```bash
+fvm flutter gen-l10n
+fvm dart run build_runner build
+git status
 ```
 
-The pre-rebase branch had the same stale hashes: the "safe lints" and "keepAlive" commits edited providers without running `build_runner`. Each fix went into the commit that last changed that provider's source:
-
-| File | Folded into |
-|---|---|
-| `api_client.g.dart`, `app_startup.g.dart`, `contact_book.g.dart` | Chore -> fix only_use_keep_alive_inside_keep_alive |
-| `org_expiry_provider.g.dart` | Chore -> fix analyzer warnings and safe lints |
-| `app_router.g.dart` | Chore -> go_router 18 for cross-shell key fix |
+`git status` should show **no changed files**. If `build_runner` changes a `.g.dart` file, an earlier commit edited a provider without running `build_runner`. Put the fix into the commit that last changed that provider's source:
 
 ```bash
 git commit --fixup=<commit> <files>
-GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --update-refs chore/flutter-3.50-version-changes
+GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --update-refs <branch below>
 ```
 
-## Checks
-
-| Check | Result |
-|---|---|
-| `fvm flutter gen-l10n` + `fvm dart run build_runner build` on each branch tip (not on the base branch) | ✅ no file changed |
-| `fvm flutter analyze` on all 5 tips | ✅ 0 errors |
-| Top branch vs pre-rebase top branch | ✅ only master's 7 commits differ |
-| Release APK (dev) on a phone | ✅ works |
-| iOS IPA, uploaded to TestFlight | ✅ 2.52.4 (178) ready for internal testing |
-
-Pushed with:
+### 5. Analyze and push
 
 ```bash
-git push --force-with-lease origin feat/flutter-3.50-upgrade chore/flutter-3.50-package-upgrades \
-  chore/riverpod-3 chore/flutter-3.50-version-changes chore/flutter-3.50-go-router-and-lints
+fvm flutter analyze
+git push --force-with-lease origin <every branch in the stack>
 ```
 
-## New commit hashes
+`fvm flutter analyze` should show **0 errors** on every branch.
 
-Hashes in the other pages are from **before** this rebase. Use this table to find the new one.
+:::warning[Teammates with these branches checked out]
+After a force-push, do **not** `git pull`. Run this instead, once per branch (it throws away the local copy of that branch, so commit or stash first):
 
-| Old | New | Commit |
-|---|---|---|
-| `efa435ec2` | `8f8730f94` | Chore -> Pin Flutter 3.50.0 with FVM |
-| `3678c27ab` | `8711bca1c` | Chore -> Resolve packages on Flutter 3.50.0 |
-| `2b0fadfe9` | `bc1400643` | Chore -> Gradle 9.5.0 for Flutter 3.50 |
-| `4ef9e1661` | `3d2a1f9ba` | Chore -> Android Gradle Plugin 9.3.1 for Flutter 3.50 |
-| `0693de16a` | `73baa82ab` | Fix -> Enable resValues for AGP 9 flavor app names |
-| `4529515a5` | `732a4d5c0` | Fix -> file_picker 10.3.10 for AGP 9 JVM target |
-| `5aaebc64b` | `0696dda19` | Fix -> compileSdk 35 for insta_assets_crop and cronet_http on AGP 9 |
-| `91aba227f` | `0c44a86da` | Fix -> webengage_flutter_android 2.1.0 for AGP 9 |
-| `b9d9d8f69` | `38741e34d` | Fix -> Crashlytics Gradle plugin 3.0.8 and google-services 4.6.0 for Gradle 9 |
-| `38424236e` | `a134a58cf` | Chore -> iOS 15 minimum for Flutter 3.50 |
-| `32324b387` | `42e7fc575` | Fix -> Disable Swift Package Manager to avoid duplicate WebEngage |
-| `254f66508` | `e37354022` | Fix -> Migrate iOS app to UIScene for iOS 27 |
-| `a7661e983` | `815d86ed3` | Fix -> flutter_contacts 2.6.4 for UIScene start-up crash |
-| `36cdcd644` | `b6b4b0175` | Chore -> CI on Flutter 3.50.0 |
-| `79715f1c7` | `88d24ec52` | Fix -> FlutterFire 4.x for AGP 9 R8 strict keep rules |
-| `1d44a9123` | `dbad613f5` | Chore -> Kotlin Gradle Plugin 2.4.20 |
-| `90dbbe262` | `375445694` | Chore -> NDK 28.2.13676358 |
-| `035a71641` | `efc8a5552` | Chore -> Riverpod 3, Freezed 4 and build_runner for Flutter 3.50 |
-| `c9baabbff` | `f9592d6d1` | Chore -> Flutter 3.32: remove synthetic-package from l10n.yaml |
-| `ad5dabee7` | `89786cf35` | Chore -> Flutter 3.35: Radio to RadioGroup, TickerMode.getValuesNotifier |
-| `6511f68ad` | `42b544221` | Chore -> Flutter 3.38: keep SnackBar with action auto-dismissing |
-| `922dc9831` | `0904fc4cd` | Chore -> Flutter 3.44: cacheExtent to scrollCacheExtent |
-| `faa1cf7b7` | `b8e954826` | Chore -> Flutter 3.50: material_ui and cupertino_ui, Matrix4 |
-| `2a7616e3a` | `6c7ed7c2b` | Chore -> go_router 18 for cross-shell key fix |
-| `c14ff917b` | `6148dd13d` | Chore -> fix analyzer warnings and safe lints |
-| `5de26a0d4` | `f294743ea` | Chore -> fix only_use_keep_alive_inside_keep_alive |
-| `5b28c6809` | `91862524a` | Feat -> booking card opens customer profile |
+```bash
+git fetch origin && git checkout <branch> && git reset --hard origin/<branch>
+```
+:::
+
+:::tip[Seedhi baat]
+Pehle backup tag banao, phir top branch se `git rebase --update-refs master` chalao. Generated files kabhi haath se merge mat karo, `build_runner` se dobara banao. Normal Dart files mein dono changes rakho. End mein analyze karke `--force-with-lease` se push karo.
+:::

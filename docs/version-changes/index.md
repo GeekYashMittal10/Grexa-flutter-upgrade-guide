@@ -13,8 +13,6 @@ This page and the pages below go through **every** change on the official list (
 1. **Does Grexa use it?** Checked by searching the code, not guessed.
 2. **If yes, what do we change?** Before and after code, and why.
 
-**Branch:** `chore/flutter-3.50-version-changes`, on top of `chore/riverpod-3` ([PR: Riverpod 3](../riverpod-3.md)).
-
 **Rule:** the app must behave the same after each change. We only swap old APIs for their new equivalents. Where Flutter changed behaviour and we keep the new behaviour, the page says so and why.
 
 ## Status legend

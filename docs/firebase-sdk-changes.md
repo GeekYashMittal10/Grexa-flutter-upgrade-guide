@@ -40,17 +40,19 @@ Grexa uses these Firebase parts: Core, Analytics, Crashlytics, Cloud Messaging (
 | Change | What we do |
 |---|---|
 | KTX libraries removed (Android) | One line changed in `android/app/build.gradle` |
-| Firebase needs Android 6+ and iOS 15+ | Nothing. Grexa already needs Android 7+ (Step 4) and iOS 15+ (Step 12) |
+| Firebase needs Android 6+ and iOS 15+ | Nothing. Grexa already needs Android 7+ and iOS 15+ |
 | FCM token APIs deprecated | Nothing now. They still work |
 | Performance Monitoring moved to OkHttp 4 (Android) | Nothing. Our app already uses OkHttp 4.12.0 |
 | Keep rule now keeps the Registrar constructor (Android) | This is the [Step 18](./agp9-r8-firebase.md) fix |
 | Remote Config can be empty after an iPhone restore | Only if it happens: re-publish the template |
 
-### KTX libraries removed
+### 1. KTX libraries removed
 
-Firebase moved the Kotlin helpers into the main libraries, so the `-ktx` libraries are gone in BoM 34.
+**What changed:** Firebase used to ship two Android libraries per product, for example `firebase-crashlytics` and `firebase-crashlytics-ktx`. The `-ktx` one only added Kotlin-friendly helpers. Firebase moved those helpers into the main library, so the `-ktx` libraries are no longer in BoM 34.
 
-Our native Android code (`ApiClient.kt`, the after-call popup) used `firebase-crashlytics-ktx`. We switched to the main library. The class we use, `FirebaseCrashlytics`, is the same, so the Kotlin code did not change:
+**Why it touches Grexa:** most of Grexa uses Firebase from Dart, through FlutterFire, and FlutterFire handles this itself. But our own native Android code (`ApiClient.kt`, the after-call popup) uses Crashlytics directly, and it pulled in `firebase-crashlytics-ktx:19.4.3`. That library has no version in BoM 34.
+
+**What we did:** switch to the main library. The class we use, `FirebaseCrashlytics`, is the same in both, so the Kotlin code did not change. We take the version from the BoM, the same one FlutterFire uses, so our library and FlutterFire's always match:
 
 ```diff title="android/app/build.gradle"
 -    implementation 'com.google.firebase:firebase-crashlytics-ktx:19.4.3'
@@ -58,11 +60,19 @@ Our native Android code (`ApiClient.kt`, the after-call popup) used `firebase-cr
 +    implementation 'com.google.firebase:firebase-crashlytics'
 ```
 
-### FCM token APIs deprecated
+### 2. Firebase needs Android 6+ and iOS 15+
 
-Firebase is moving push registration from the **FCM token** to the **Firebase installation ID** (another ID for the same app install). The old token APIs (`getToken`, `onTokenRefresh`) are only **deprecated**: they still return a token, so push works the same.
+**What changed:** Firebase raised its minimum: Android 6.0 (API 23) for the Android libraries, iOS 15 for the iOS SDK.
 
-Grexa uses them on Android to give the token to WebEngage:
+**Why nothing to do:** Flutter 3.50 had already moved Grexa higher or equal: Android 7.0 (API 24, Step 4) and iOS 15 (Step 12). So Firebase does not drop any extra users.
+
+### 3. FCM token APIs deprecated
+
+**What changed:** to send a push, Firebase needs an ID for each phone. Until now that was the **FCM token**. Firebase now also offers registration with the **Firebase installation ID** (a different ID for the same app install), and marked the old token APIs (`getToken`, `onTokenRefresh`) as **deprecated**.
+
+**Why nothing to do now:** deprecated is not removed. The old APIs still return a token, so push works the same. The new way is opt-in, and we did not turn it on.
+
+**Where Grexa uses it:** on Android we give the token to WebEngage:
 
 ```dart title="lib/src/analytics/event_client.dart"
 final token = await FirebaseMessaging.instance.getToken();
@@ -71,14 +81,24 @@ if (token != null) {
 }
 ```
 
-When FlutterFire moves to the new API, we change this then.
+When a future FlutterFire version removes `getToken`, this code has to move to the new API.
 
-### Remote Config empty after an iPhone restore
+### 4. Performance Monitoring moved to OkHttp 4
 
-Firebase lists a known issue for apps that update from an iOS SDK older than 12.6.0 (we were on 11.15.0). If a user restores their iPhone from a backup, Remote Config values may stay empty. If that happens, the fix is in the Firebase console: publish the Remote Config template again (even with no changes). No code change.
+**What changed:** OkHttp is a library for network calls on Android. Firebase Performance Monitoring moved from OkHttp 3 to OkHttp 4.12.0.
+
+**Why nothing to do:** when two libraries ask for different versions of the same library, Gradle uses the **highest** one. Our app already adds OkHttp 4.12.0 itself (for `ApiClient.kt`). So the app had OkHttp 4.12.0 before and after.
+
+### 5. Remote Config empty after an iPhone restore
+
+**What changed:** Firebase lists a known issue in the iOS SDK. If the app was opened with an SDK older than 12.6.0 and then updated (our case: 11.15.0 → 12.19.3), and the user later restores the iPhone from a backup, Remote Config values may stay empty.
+
+**Why it matters:** Grexa reads settings like force-update (`appRequiredVersion`, `canDismissForceUpdate`) from Remote Config.
+
+**What to do if it happens:** in the Firebase console, publish the Remote Config template again (even with no changes). This forces a full sync. No code change.
 
 :::tip[Seedhi baat]
-FlutterFire upgrade se andar ka Firebase bhi naya ho gaya. Humein sirf ek line badalni padi (`-ktx` library hatayi). Baaki changes ya to hum use nahi karte, ya pehle se theek hain.
+FlutterFire upgrade se andar ka Firebase bhi naya ho gaya. Humein sirf ek line badalni padi (`-ktx` library hatayi), kyunki hamara apna Kotlin code Crashlytics directly use karta hai. Baaki changes ya to hum use nahi karte, ya pehle se theek hain.
 :::
 
 ## Not used by Grexa
