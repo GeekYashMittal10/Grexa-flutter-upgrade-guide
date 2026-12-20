@@ -73,8 +73,6 @@ Button wala SnackBar ab apne aap nahi hatta. Humne ek hi shared helper mein `per
 
 **Checked:** `SnackbarMessage.show` is the only place in `lib/` that builds a `SnackBar`, so this one line covers every message.
 
-**Status:** ✅ Done in commit `6511f68ad` — *Chore -> Flutter 3.38: keep SnackBar with action auto-dismissing*
-
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/snackbar-with-action-behavior-update)
 
 ## UISceneDelegate adoption
@@ -92,8 +90,6 @@ Button wala SnackBar ab apne aap nahi hatta. Humne ek hi shared helper mein `per
 :::tip[Seedhi baat]
 iOS ka naya start-up system pehle hi upgrade mein laga diya tha. Is PR mein kuch nahi.
 :::
-
-**Status:** ✅ Done, see [Upgrade steps](../steps.md) Steps 14–16 and [UIScene](../topics/uiscene.md)
 
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/uiscenedelegate)
 
@@ -119,8 +115,6 @@ pageTransitionsTheme: const PageTransitionsTheme(
 Android pe nayi screen khulne ka animation thoda alag dikhega. Humne naya hi rakha, kyunki Android ka back gesture isi se match karta hai.
 :::
 
-**Status:** ➖ Nothing to do (check the look once on Android)
-
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/default-android-page-transition)
 
 ## Overlay lookup and OverlayPortal changes
@@ -138,7 +132,5 @@ Android pe nayi screen khulne ka animation thoda alag dikhega. Humne naya hi rak
 :::tip[Seedhi baat]
 Grexa mein `LookupBoundary` hai hi nahi, isliye time picker aur address autocomplete pehle jaise khulenge.
 :::
-
-**Status:** ➖ Nothing to do
 
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/deprecate-overlay-portal-targets-root)

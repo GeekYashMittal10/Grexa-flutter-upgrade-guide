@@ -6,7 +6,7 @@ description: Warnings and upgrades we chose not to do in the Flutter 3.50 upgrad
 
 # Left for later
 
-The Flutter 3.50 upgrade only contains changes that fix a build error, a runtime error, or a Flutter breaking change. Everything on this page **does not break the build or the app today**. Each item says why it waits and what it needs.
+Everything on this page **does not break the build or the app today**. Each item says why it waits and what it needs.
 
 Checked on **19 Dec 2026** on `chore/flutter-3.50-go-router-and-lints` (after the rebase on `master`), from a debug APK build log and `fvm flutter analyze`. Plugin facts come from the `android/build.gradle` of each plugin's **latest version on pub.dev**, not from changelogs.
 
@@ -125,7 +125,7 @@ The two iOS extensions (`NotificationService`, `ContentExtension`) have `MARKETI
 
 With the default `app-store` export this does not matter: all App Store builds up to 2.52.3 (177) were delivered without warnings. With `--export-method ad-hoc`, the extensions kept `1.0` / `1`, and App Store Connect sent **ITMS-90473** (version / build number mismatch) for 2.52.4 (178).
 
-**Today:** build TestFlight IPAs without `--export-method` (see [Team guide](./team-guide.md#4c-run-and-build)).
+**Today:** build TestFlight IPAs without `--export-method`.
 
 **Proper fix (separate `Fix` PR):** make the extensions take the app's version. `$(FLUTTER_BUILD_NAME)` alone does not work there, because the extension targets only use the Pods `.xcconfig` files, not Flutter's `Generated.xcconfig`. Options: include `Generated.xcconfig` for the extension targets, or a build-phase script that copies the app's version into them.
 
@@ -173,7 +173,7 @@ info • 'GlobalMaterialLocalizations' is deprecated ... Use GlobalMaterialLocal
 
 ## `dart format` tall style
 
-The SDK constraint is now `>=3.8.0`, so `dart format` uses the "tall" style. Formatting all of `lib/` would change 1088 of 2267 files. The team needs to decide: one big format PR, or format only changed lines. See [Team guide](./team-guide.md#8-do-not-format-whole-files).
+The SDK constraint is now `>=3.8.0`, so `dart format` uses the "tall" style. Formatting all of `lib/` would change 1088 of 2267 files. The team needs to decide: one big format PR, or format only changed lines.
 
 ## Already done (was on the old list)
 

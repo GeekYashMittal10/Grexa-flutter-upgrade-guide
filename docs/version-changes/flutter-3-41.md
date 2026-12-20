@@ -63,6 +63,4 @@ Hamara font ek hi file se har moti-patli likhai banata hai. Ab `fontWeight` bhi 
 Flutter ne apne-aap colour banane ka formula badla. Hum colours khud likhte hain, isliye kuch nahi badla.
 :::
 
-**Status:** ➖ Nothing to do
-
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/material-color-utilities)

@@ -63,6 +63,4 @@ Translations ka code hum pehle se apne `lib/` folder mein banate the. Bas ek pur
 
 **Result:** the warning is gone from the build. `fvm flutter gen-l10n` writes the same files as before (no change in `lib/src/common/localization/languages/`).
 
-**Status:** ✅ Done in commit `c9baabbff` — *Chore -> Flutter 3.32: remove synthetic-package from l10n.yaml*
-
 [Read the official note →](https://flutter.dev/to/flutter-gen-deprecation)

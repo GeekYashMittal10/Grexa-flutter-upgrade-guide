@@ -293,5 +293,3 @@ Riverpod 3 pauses listeners of widgets that are not visible (`TickerMode`), and 
 | Every screen that uses one of the 22 classes: add sale, view sale, add lead, lead disposition, hot leads, add customer, notification settings, balance, WhatsApp comms, media picker and upload, onboarding, growth agent, in-app review | Part B |
 | Voice input: start, stop, close the screen while listening | Part D |
 | Switch tabs, come back, data still updates | Paused listeners |
-
-**Status:** ✅ Builds, analyzer clean, ⏳ device QA

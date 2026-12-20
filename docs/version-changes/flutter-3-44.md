@@ -71,8 +71,6 @@ List screen ke bahar kitna pehle se bana ke rakhe, uska naam badla. Number wahi 
 
 **Result:** `fvm flutter analyze` 0 errors; the 6 `cacheExtent` notes are gone.
 
-**Status:** ✅ Done in commit `922dc9831` — *Chore -> Flutter 3.44: cacheExtent to scrollCacheExtent*
-
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/scroll-cache-extent)
 
 ## ListTile inside a coloured box
@@ -130,7 +128,7 @@ return Container(
 );
 ```
 
-**Why we did not do it in this PR:** this fix is not "same behaviour". The tap ripple, hidden behind the colour until now, would become visible. In the shared sheet that one line would change every sheet in the app (including other tappable rows), and `AGENTS.md` asks for design sign-off on shared widget changes. This PR only keeps behaviour the same, so the ListTile fix is a separate task once design agrees.
+**Why we did not do it in this PR:** this fix is not "same behaviour". The tap ripple, hidden behind the colour until now, would become visible. In the shared sheet that one line would change every sheet in the app (including other tappable rows), and `AGENTS.md` asks for design sign-off on shared widget changes. So the ListTile fix waits until design agrees.
 
 :::tip[Seedhi baat]
 Tap pe jo halka "ripple" aata hai wo coloured box ke peeche chhup jaata tha. Flutter ab debug mein iska error deta hai, users ko kuch nahi dikhta. Fix karne se ripple dikhne lagega, yaani look badlega, isliye design se pooch ke alag PR mein karenge.
@@ -167,7 +165,5 @@ Android ka build tool ab Kotlin khud sambhalta hai. Hamare 19 plugins abhi puran
 :::tip[Seedhi baat]
 Naam same hai par class hamari apni hai, Flutter wali nahi. Kuch nahi karna.
 :::
-
-**Status:** ➖ Nothing to do
 
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/icondata-class-marked-final)

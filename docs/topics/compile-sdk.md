@@ -32,11 +32,52 @@ depend on it to compile against version 34 or later of the Android APIs.
 :insta_assets_crop is currently compiled against android-31.
 ```
 
+## How to find the numbers
+
+You need two numbers: what the **plugin** compiles with, and what the **library** needs.
+
+**1. Read the error.** It already has both:
+
+```text
+Dependency 'androidx.fragment:fragment:1.7.1' requires ... compile against version 34 or later
+:webengage_flutter_android is currently compiled against android-33.
+```
+
+- `version 34 or later` = what the library needs
+- `compiled against android-33` = what the plugin compiles with
+
+**2. Plugin's `compileSdk`: open its `build.gradle`.** Flutter plugins are downloaded to `~/.pub-cache`. Take the version from `pubspec.lock`:
+
+```bash
+grep -n -i compileSdk ~/.pub-cache/hosted/pub.dev/webengage_flutter_android-2.0.0/android/build.gradle
+```
+
+```text
+25:    compileSdkVersion 33
+```
+
+**3. What the library needs: look inside its AAR.** Every AndroidX library has a small file `aar-metadata.properties` inside its `.aar`. AGP reads this file:
+
+```bash
+f=$(find ~/.gradle/caches -path "*androidx.core/core/1.13.1*" -name "*.aar" | head -1)
+unzip -p "$f" META-INF/com/android/build/gradle/aar-metadata.properties
+```
+
+```text
+minCompileSdk=34
+```
+
+`minCompileSdk=34` means: whoever uses me must have `compileSdk` 34 or more.
+
+If the library is another Flutter plugin (like `jni` in Step 9), it asks for at least its own `compileSdk`. Check its `build.gradle` the same way as in point 2.
+
+**4. Compare.** Plugin 33 < library 34, so AGP 9 stops the build.
+
 ## What happened in Grexa
 
 - `insta_assets_crop` 0.1.2 (pulled in by `insta_assets_picker`) has `compileSdk 31`. It is the newest version, so there is nothing to upgrade to.
 - The AndroidX libraries in the build come from the Flutter engine. Flutter 3.32.8 and 3.50.0 ask for the same versions (`fragment` 1.7.1, `core` 1.13.1, `window-java` 1.2.0), and these need 34.
-- On `master` (AGP 8.7.2) the build passed. On the branch (AGP 9.3.1) the check fails on this plugin. Since only AGP changed, AGP 9 is the cause.
+- On `master` (AGP 8.7.2) the build passed. AGP 8 runs this check only on the **app** module (on 36), so plugins are never checked. AGP 9.3.1 runs it on every plugin too, so it now fails on this one.
 
 ## The fix
 

@@ -1,19 +1,15 @@
 ---
 sidebar_position: 1
-title: Upgrade steps
+title: Upgrade guide
 description: Each error we hit while moving the Grexa app from Flutter 3.32.8 to 3.50.0, and the fix.
 slug: /
 ---
 
-# Upgrade steps
-
-We are moving the Grexa app from **Flutter 3.32.8** to **Flutter 3.50.0** on the branch `feat/flutter-3.50-upgrade`, created from `master`.
-
-This page is short on purpose: for each step it shows the command, what happened, and the fix. Each step links to a **Topics** page that explains the idea in simple words.
+# Upgrade guide
 
 ## How we find each step
 
-We do not guess. With Flutter 3.50.0 active, we run these commands in order and fix the **first** thing that fails:
+With Flutter 3.50.0 active, we run these commands in order and fix the **first** thing that fails:
 
 1. `fvm flutter pub get`
 2. `fvm flutter analyze`
@@ -22,11 +18,9 @@ We do not guess. With Flutter 3.50.0 active, we run these commands in order and 
 5. `fvm flutter build web`
 6. `fvm flutter run` on a real device
 
-A change goes in only if it fixes a real error, a runtime problem, or a Flutter breaking change. Nice-to-have upgrades go in separate PRs.
-
 ## The steps
 
-| # | Command | Result | Fix | Topic |
+| # | Command | Result | Fix | Know in depth |
 |---|---|---|---|---|
 | 1 | `fvm use 3.50.0` | Setup | Pin Flutter 3.50.0 in `.fvmrc` | [FVM](./topics/fvm.md) |
 | 2 | `fvm flutter pub get` | ✅ No error | Flutter updated 13 packages in `pubspec.lock` and `analysis_options.yaml` by itself | [Packages and the lock file](./topics/packages-and-lock-file.md) |
@@ -62,7 +56,6 @@ A change goes in only if it fixes a real error, a runtime problem, or a Flutter 
 | `android/settings.gradle` | google-services 4.3.15, Crashlytics 2.8.1 | google-services 4.6.0, Crashlytics 3.0.8 | 11 | Us |
 | `android/app/build.gradle` | `buildFeatures { buildConfig true }` | + `resValues true` | 6 | Us |
 | `android/build.gradle` | — | `compileSdk 35` for `insta_assets_crop` and `cronet_http` only | 8, 9 | Us |
-
 | `ios/Podfile` | `platform :ios, '13.0'` | `platform :ios, '15.0'` | 12 | Flutter |
 | `ios/Runner.xcodeproj/project.pbxproj` | 27 × `IPHONEOS_DEPLOYMENT_TARGET = 13.0`, 9 × `12.0` | 36 × `15.0` | 12 | Flutter |
 | `ios/Flutter/AppFrameworkInfo.plist` | `MinimumOSVersion` `12.0` | key removed | 12 | Flutter |
@@ -92,7 +85,11 @@ A change goes in only if it fixes a real error, a runtime problem, or a Flutter 
 .fvm/
 ```
 
-**Why:** only this branch should use 3.50.0. `master` and other branches stay on 3.32.8. On this branch always run `fvm flutter …`, not `flutter …`.
+:::warning[Important]
+Only this branch uses Flutter **3.50.0**. `master` and other branches stay on **3.32.8**.
+
+On this branch always run **`fvm flutter …`**, not `flutter …`.
+:::
 
 **Files changed:**
 
@@ -102,8 +99,6 @@ A change goes in only if it fixes a real error, a runtime problem, or a Flutter 
 | `.gitignore` | — | `# FVM Version Cache` + `.fvm/` at the end | Us |
 
 **Read more:** [FVM](./topics/fvm.md)
-
-**Status:** ✅ Done (not committed yet)
 
 ## Step 2: `fvm flutter pub get`
 
@@ -133,8 +128,6 @@ Upgrading analysis_options.yaml to exclude build and platform directories.
 
 **Read more:** [Packages and the lock file](./topics/packages-and-lock-file.md)
 
-**Status:** ✅ Done (not committed yet)
-
 ## Step 3: `fvm flutter analyze`
 
 **Command:** `fvm flutter analyze`
@@ -154,8 +147,6 @@ Upgrading analysis_options.yaml to exclude build and platform directories.
 **Files changed:** none.
 
 **Read more:** [Analyze and deprecations](./topics/analyze-and-deprecations.md)
-
-**Status:** ✅ Done, deprecations left for later
 
 ## Step 4: `fvm flutter build apk`
 
@@ -215,8 +206,6 @@ minimum supported version of 9.3.1. Please upgrade your Gradle version.
 
 **Read more:** [How the Android build works](./topics/android-build-flow.md), [Android build tools](./topics/android-build-tools.md)
 
-**Status:** ✅ Done (not committed yet)
-
 ## Step 5: AGP 8.7.2 is too old
 
 **Command:** `fvm flutter build apk`
@@ -250,8 +239,6 @@ Failed to apply plugin 'dev.flutter.flutter-gradle-plugin'.
 **Read more:** [Android build tools](./topics/android-build-tools.md)
 
 **Result after the fix:** the AGP error is gone. Two new things show up: a Kotlin **warning** and a new **error** (Step 6).
-
-**Status:** ✅ Done (not committed yet)
 
 ## Step 6: `resValue` feature is disabled
 
@@ -310,8 +297,6 @@ Please upgrade your Kotlin version to a version of at least 2.4.20 soon.
 **Read more:** [resValue](./topics/android-res-values.md)
 
 **Result after the fix:** the build gets past configuration and starts compiling. It now stops on `file_picker` (Step 7), and prints several warnings.
-
-**Status:** ✅ Done (not committed yet)
 
 ## Step 7: `file_picker` Java and Kotlin targets do not match
 
@@ -376,8 +361,6 @@ fvm flutter pub upgrade file_picker
 
 **Result after the fix:** `file_picker` compiles. The build gets much further (Dart is compiled, icons are tree-shaken) and stops on `insta_assets_crop` (Step 8).
 
-**Status:** ✅ Done (not committed yet)
-
 ## Step 8: `insta_assets_crop` compiles against Android API 31
 
 **Command:** `fvm flutter build apk`
@@ -392,16 +375,41 @@ Execution failed for task ':insta_assets_crop:checkReleaseAarMetadata'.
       :insta_assets_crop is currently compiled against android-31.
 ```
 
-**What it means:** every Android library says, in its metadata, the lowest `compileSdk` it needs. The AndroidX libraries in our build (`fragment` 1.7.1, `core` 1.13.1, `window` 1.2.0, …) need **34**. The plugin `insta_assets_crop` (used by `insta_assets_picker`) is compiled against **31**, so AGP stops.
+**What it means:**
 
-```groovy title="insta_assets_crop-0.1.2/android/build.gradle"
-compileSdk 31
+- Every Flutter plugin has its own small Android project, with its own `compileSdk`. Our app's `compileSdk = 36` does not apply to plugins.
+- The plugin `insta_assets_crop` (used by `insta_assets_picker`) compiles with **31**.
+- The AndroidX libraries it uses (`fragment`, `core`, `window`) need **34** or more.
+- AGP checks this at build time. 31 is less than 34, so the build stops.
+
+**Why it did not fail before:**
+
+| | Plugin | Libraries need | AGP | Result |
+|---|---|---|---|---|
+| Flutter 3.32.8 | 31 | 34 | 8.7.2 | ✅ Builds |
+| Flutter 3.50.0 | 31 | 34 | **9.3.1** | ❌ Fails |
+
+The plugin and the libraries did not change. Only AGP changed:
+
+- **AGP 8** runs this check only on the **app** module. The app is on 36, so it passes. The plugin is never checked.
+- **AGP 9** runs this check on **every plugin** too. That is why the failing task is the plugin's own: `:insta_assets_crop:checkReleaseAarMetadata`.
+
+So the mismatch was always there. AGP 8 just never looked at it.
+
+**How to check the numbers** (see [compileSdk](./topics/compile-sdk.md#how-to-find-the-numbers)):
+
+```bash
+# What the plugin compiles with → compileSdk 31
+grep -n -i compileSdk ~/.pub-cache/hosted/pub.dev/insta_assets_crop-0.1.2/android/build.gradle
+
+# What the library needs → minCompileSdk=34
+f=$(find ~/.gradle/caches -path "*androidx.fragment/fragment/1.7.1*" -name "*.aar" | head -1)
+unzip -p "$f" META-INF/com/android/build/gradle/aar-metadata.properties | grep minCompileSdk
 ```
 
-- `insta_assets_crop` 0.1.2 is the newest version (published 2025-10-30), so there is no package update to take.
-- These AndroidX versions come from the Flutter engine. Flutter 3.32.8 and 3.50.0 ask for the same ones (`fragment` 1.7.1, `core` 1.13.1, `window-java` 1.2.0), and the plugin did not change either. Only AGP changed (8.7.2 → 9.3.1), so AGP 9 is what now fails this check on the plugin. We did not find this called out in AGP's release notes.
+**Why not update the plugin:** 0.1.2 is already the newest version. There is no newer one to take.
 
-**Fix:** in `android/build.gradle`, inside the existing `subprojects { afterEvaluate { … } }` block, raise `compileSdk` for this one plugin:
+**Fix:** in `android/build.gradle`, raise `compileSdk` for this one plugin:
 
 ```diff title="android/build.gradle"
              project.android {
@@ -418,15 +426,13 @@ compileSdk 31
          }
 ```
 
-**Why this is safe:** `compileSdk` only decides which Android APIs the code can be compiled against. It does not change `minSdk` (which phones can install the app) or `targetSdk` (runtime behaviour). The error itself says this. We use 34, the lowest value the error asks for.
+**Why this is safe:** `compileSdk` is only used while building. It does not change which phones can install the app (`minSdk`) or how the app behaves on the phone (`targetSdk`).
 
-**Why only this plugin, not every module:**
+**Why only this plugin:** most plugins are already on 36. Setting all plugins to 34 would lower them.
 
-- Our `app` is already on `compileSdk = 36`, and each plugin has its **own** `compileSdk`. The app's number does not apply to plugins.
-- Most plugins use `compileSdk = flutter.compileSdkVersion`, which is **36** in Flutter 3.50.0 (for example `path_provider_android`, `url_launcher_android`, `image_picker_android`, `shared_preferences_android`). Forcing every plugin to 34 would **lower** them from 36 and could cause the same error on them later.
-- Forcing every plugin to 36 would probably work, but it changes 40+ modules to fix one. This branch only takes the smallest change that fixes the error.
-
-**Watch next:** `webengage_flutter_android` 2.0.0 (compileSdk 33) and `cronet_http` 1.5.0 (compileSdk 31) are also below 34. They are only added if the build fails on them.
+:::tip[Seedhi baat]
+Plugin 31 pe tha, libraries 34 maangti hain. Purana AGP sirf app ko check karta tha, naya AGP har plugin ko bhi check karta hai. Plugin ka naya version nahi hai, isliye sirf is plugin ka `compileSdk` badha diya. Users par koi fark nahi.
+:::
 
 **Files changed:**
 
@@ -437,8 +443,6 @@ compileSdk 31
 **Read more:** [compileSdk](./topics/compile-sdk.md)
 
 **Result after the fix:** `insta_assets_crop` passes. The same check now fails on `cronet_http` (Step 9).
-
-**Status:** ✅ Done (not committed yet)
 
 ## Step 9: `cronet_http` compiles against Android API 31
 
@@ -454,18 +458,34 @@ Execution failed for task ':cronet_http:checkReleaseAarMetadata'.
       :cronet_http is currently compiled against android-31.
 ```
 
-**What it means:** the same problem as Step 8, in a second plugin. `cronet_http` (the native Android HTTP client used by `native_dio_adapter`) has `compileSdk 31`. Its libraries need at least 34, and the `jni` plugin it uses needs **35** (`jni-0.14.2/android/build.gradle`: `compileSdk 35`).
+**What it means:** the same problem as Step 8, in a second plugin.
 
-**Why we do not upgrade `cronet_http`:** `pubspec.yaml` pins it on purpose:
+- `cronet_http` (the Android HTTP client used by `native_dio_adapter`) compiles with **31**.
+- The `jni` library it uses needs **35**.
+- `jni` is itself a Flutter plugin. A plugin asks its users for at least its own `compileSdk`, and `jni` has 35.
+
+**Why it did not fail before:** same as Step 8. AGP 8 never checked plugins.
+
+**How to check the numbers** (see [compileSdk](./topics/compile-sdk.md#how-to-find-the-numbers)):
+
+```bash
+# What the plugin compiles with → compileSdkVersion 31
+grep -n -i compileSdk ~/.pub-cache/hosted/pub.dev/cronet_http-1.5.0/android/build.gradle
+
+# What jni needs → compileSdk 35
+grep -n -i compileSdk ~/.pub-cache/hosted/pub.dev/jni-0.14.2/android/build.gradle
+```
+
+**Why not update the plugin:** `pubspec.yaml` keeps it below 1.6.0 on purpose:
 
 ```yaml title="pubspec.yaml"
   # cronet_http 1.6.0+ requires Android minSdk 24; the app supports minSdk 23.
   cronet_http: ">=1.5.0 <1.6.0"
 ```
 
-This pin was added on 2026-12-16 (`94654c4c0`, Hotfix: replace `dio_http2_adapter` with `native_dio_adapter`). Changing the app's HTTP client is a bigger, riskier change than this error needs. Note: Flutter 3.50 already moves the app to minSdk 24 (Step 4), so the reason for the pin no longer holds on this branch. That is listed for later, not done here.
+Flutter 3.50 already moves the app to `minSdk` 24 (Step 4), so this limit can be removed later. That is in [Left for later](./later.md).
 
-**Fix:** add `cronet_http` to the rule from Step 8, and use **35** for both, the highest value any of the errors asks for:
+**Fix:** add `cronet_http` to the same rule, and use **35**, the highest number any error asks for:
 
 ```diff title="android/build.gradle"
 -            if (project.name == 'insta_assets_crop') {
@@ -477,7 +497,11 @@ This pin was added on 2026-12-16 (`94654c4c0`, Hotfix: replace `dio_http2_adapte
              }
 ```
 
-**Why one rule with 35, not two rules (34 and 35):** one list is easier to read and extend. 35 is still below our app's 36 and only affects build time for these two plugins (see [compileSdk](./topics/compile-sdk.md)).
+35 works for both plugins and is still below the app's 36.
+
+:::tip[Seedhi baat]
+Step 8 wali problem, doosre plugin mein. Isko 35 chahiye tha, to dono plugins ko ek hi rule mein 35 pe daal diya.
+:::
 
 **Files changed:**
 
@@ -488,8 +512,6 @@ This pin was added on 2026-12-16 (`94654c4c0`, Hotfix: replace `dio_http2_adapte
 **Read more:** [compileSdk](./topics/compile-sdk.md)
 
 **Result after the fix:** `cronet_http` passes. The same check now fails on `webengage_flutter_android` (Step 10).
-
-**Status:** ✅ Done (not committed yet)
 
 ## Step 10: `webengage_flutter_android` compiles against Android API 33
 
@@ -505,26 +527,31 @@ Execution failed for task ':webengage_flutter_android:checkReleaseAarMetadata'.
       :webengage_flutter_android is currently compiled against android-33.
 ```
 
-**What it means:** the same check as Steps 8 and 9, in a third plugin. `webengage_flutter_android` 2.0.0 (the Android part of `webengage_flutter`) has `compileSdkVersion 33`; its libraries need 34.
+**What it means:** the same problem as Steps 8 and 9, in a third plugin.
 
-**Why we upgrade this one instead of adding it to the rule:** unlike `insta_assets_crop`, a fixed version exists. `webengage_flutter_android` **2.1.0** changelog:
+- `webengage_flutter_android` 2.0.0 (the Android part of `webengage_flutter`) compiles with **33**.
+- The AndroidX libraries it uses (`fragment`, `core`) need **34**.
 
-> **Android Gradle Plugin 9:** builds with AGP 9 … **compileSdk:** the plugin now compiles against Android API 34 (was 33).
+**Why it did not fail before:** same as Step 8. AGP 8 never checked plugins.
+
+**How to check the numbers** (see [compileSdk](./topics/compile-sdk.md#how-to-find-the-numbers)):
+
+```bash
+# What the plugin compiles with → compileSdkVersion 33
+grep -n -i compileSdk ~/.pub-cache/hosted/pub.dev/webengage_flutter_android-2.0.0/android/build.gradle
+
+# What the library needs → minCompileSdk=34
+f=$(find ~/.gradle/caches -path "*androidx.fragment/fragment/1.7.1*" -name "*.aar" | head -1)
+unzip -p "$f" META-INF/com/android/build/gradle/aar-metadata.properties | grep minCompileSdk
+```
+
+**Why update the plugin this time:** unlike Steps 8 and 9, a fixed version exists. `webengage_flutter_android` **2.1.0** compiles with 34 and supports AGP 9:
 
 ```groovy title="webengage_flutter_android-2.1.0/android/build.gradle"
 compileSdk = 34
 ```
 
-Fixing it in the package is better than overriding it from our build file.
-
-**Does the WebEngage SDK change?** No:
-
-| | Android SDK range | Resolves to |
-|---|---|---|
-| 2.0.0 | `com.webengage:android-sdk:[4,)` (any version 4 or newer) | the newest 5.x already |
-| 2.1.0 | `com.webengage:android-sdk:[5,)` | the same newest 5.x |
-
-The changelog says the same: *"Apps that already resolve the newest SDK see no change."*
+So we take the new version instead of adding it to the rule.
 
 **Fix:**
 
@@ -532,7 +559,11 @@ The changelog says the same: *"Apps that already resolve the newest SDK see no c
 fvm flutter pub upgrade webengage_flutter_android
 ```
 
-`webengage_flutter: ^2.0.1` in `pubspec.yaml` already allows it, so only `pubspec.lock` changes: `webengage_flutter_android 2.1.0 (was 2.0.0)`, nothing else (checked with `--dry-run`).
+Only `pubspec.lock` changes (2.0.0 → 2.1.0). The WebEngage SDK inside stays the same: both versions use the newest 5.x.
+
+:::tip[Seedhi baat]
+Step 8 aur 9 wali problem, teesre plugin mein. Is baar plugin ka naya version (2.1.0) already 34 pe hai, to rule mein daalne ki jagah plugin hi update kar diya.
+:::
 
 **Files changed:**
 
@@ -543,8 +574,6 @@ fvm flutter pub upgrade webengage_flutter_android
 **Read more:** [compileSdk](./topics/compile-sdk.md)
 
 **Result after the fix:** `webengage_flutter_android` passes. All Android code now compiles; the build stops at the very end, on the Crashlytics upload task (Step 11).
-
-**Status:** ✅ Done (not committed yet)
 
 ## Step 11: Crashlytics Gradle plugin fails on Gradle 9
 
@@ -604,8 +633,6 @@ Grexa has two flavors (`prod`, `dev`). Without `--flavor`, Gradle builds both (`
 fvm flutter build apk --flavor prod -t lib/main_prod.dart
 ```
 
-**Status:** ✅ Done (not committed yet)
-
 ## Android build: where we are
 
 The Android build passes. These warnings are still printed. They do not stop the build:
@@ -619,7 +646,7 @@ The Android build passes. These warnings are still printed. They do not stop the
 | `l10n.yaml`: `synthetic-package` no longer has any effect | Flutter removed the synthetic `flutter_gen` package | Remove the line (later) |
 | 51 untranslated messages per language | Missing translations in our ARB files (we did not touch them) | Not part of the upgrade |
 
-**Decision:** none of these warnings stop the build, so they are left for later. This branch only fixes what blocks a build or breaks the app. Next: the iOS build.
+None of these warnings stop the build, so they are left for later. Next: the iOS build.
 
 ## Step 12: iOS build: Flutter moves the app to iOS 15
 
@@ -658,8 +685,6 @@ Upgrading Podfile
 **What we do:** keep Flutter's change. It is forced by the engine; going back to 13.0 is not possible with Flutter 3.50.
 
 **Read more:** [iOS minimum version](./topics/ios-min-version.md)
-
-**Status:** ✅ Done by Flutter (not committed yet)
 
 ## Step 13: two copies of `WebEngage.framework`
 
@@ -757,8 +782,6 @@ After the build, the only iOS changes left on the branch are the iOS 15 ones fro
 
 No pod versions changed. WebEngage is still `7.0.3` from CocoaPods, as on `master`.
 
-**Status:** ✅ Done (not committed yet)
-
 ## iOS build: where we are
 
 `fvm flutter build ios --flavor dev -t lib/main_dev.dart --no-codesign` builds `Runner.app` without signing. That proves the app **compiles**. It is not yet an installable or uploadable file:
@@ -854,8 +877,6 @@ The app installs and launches on iOS 26.6.2. So the UIScene requirement only bit
 **Fix:** migrate the iOS app to UIScene by hand (Step 15).
 
 **Read more:** [UIScene](./topics/uiscene.md)
-
-**Status:** ✅ Problem confirmed. Fixed in Step 15
 
 ## Step 15: migrate the iOS app to UIScene
 
@@ -970,8 +991,6 @@ With UIScene, plugins are registered while Flutter's screen is still being creat
 
 `flutter_contacts` 2.x fixes this: its changelog for 2.0.0-beta.4 says *"Migrate to UISceneDelegate"*, and it finds the window through the scene (`UIApplication.shared.connectedScenes…`). 2.x is a rewrite with a new Dart API, so this is a decision (next step).
 
-**Status:** ✅ UIScene migration done. The start-up crash it exposed is fixed in Step 16
-
 ## Step 16: `flutter_contacts` crashes the app on start-up with UIScene
 
 **The problem, simply:**
@@ -1071,8 +1090,6 @@ flutter: Error initializing Crashlytics: [core/no-app] No Firebase App '[DEFAULT
 ```
 
 In `lib/main.dart`, `CrashyticsClient.initialize()` (line 53) runs before `Firebase.initializeApp(...)` (line 56), and the app is named `grexa-app-dev`, not `[DEFAULT]`. This order is the same on `master`; the branch does not touch it.
-
-**Status:** ✅ Done (not committed yet)
 
 ## Final check: all three builds
 
@@ -1213,5 +1230,3 @@ sed -i '' "s/flutter-version: '3.32.6'/flutter-version: '3.50.0'/" .github/workf
 Nothing else in the workflows needed a change: Android CI already uses Java 17, Gradle comes from the wrapper, and iOS CI's Xcode 26 meets Flutter 3.50's minimum (15).
 
 **Commit:** `36cdcd644` Chore -> CI on Flutter 3.50.0
-
-**Status:** ✅ Done. Not yet run in CI (the branch is not pushed).

@@ -86,8 +86,6 @@ Customer → Booking → Customer pe crash go_router 18 se theek hua. Naye go_ro
 
 **Checked:** Android emulator: Customers → customer → booking → booking details → customer profile, back and forth several times. No `keyReservation` error, no `observer.navigator` assertion.
 
-**Status:** ✅ Done
-
 ## Commit 2: analyzer warnings and safe lints
 
 **In one line:** the analyzer flags code that is unused, repeated or written the long way. We fixed only the kinds whose fix gives **exactly the same behaviour**.
@@ -157,8 +155,6 @@ return gracePeriodDate.isBefore(todayDate);
 Sirf wahi lint theek kiye jinse app ka kaam bilkul nahi badalta: faltu imports, faltu null checks, `__` → `_`. Jo badalne se behaviour badalta, wo chhod diye aur wajah likh di.
 :::
 
-**Status:** ✅ Done
-
 ## Commit 3: keepAlive providers reading short-lived providers
 
 **The warning (riverpod_lint):**
@@ -211,8 +207,6 @@ Lint ke dono suggestion app ka behaviour badalte. Ye providers sirf ek baar valu
 
 **Checked:** all 9 warnings gone; Android emulator logged-in cold start (`appStartup`) → Home, user identified.
 
-**Status:** ✅ Done
-
 ## Commit 4: booking card opens the customer profile
 
 **What:** on **Booking details**, tapping the customer card opens that customer's profile. If the booking has no customer id, the tap does nothing (no broken page).
@@ -228,8 +222,4 @@ onTap: customerId == null || customerId.isEmpty
 
 `booking_customer_details_section.dart` gets an `onTap` and wraps the card in a `GestureDetector`. This is the same change as the earlier branch `feat/booking-card-customer-profile` (`19d3cd84c`). It needs commit 1, because this link is exactly the Booking → Customer path that crashed on go_router 16.
 
-**Note for review:** this is a `Feat` in a PR of `Chore` commits; it is here on purpose because it depends on the go_router fix.
-
 **Checked:** Android emulator: Booking details → tap customer → Customer profile, several times, no errors.
-
-**Status:** ✅ Done

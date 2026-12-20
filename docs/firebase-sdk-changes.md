@@ -77,8 +77,6 @@ The Kotlin code itself did not change: `FirebaseCrashlytics.getInstance()`, `rec
 `-ktx` wali library band ho gayi. Humare Kotlin code mein sirf ek dependency line badli, code wahi hai.
 :::
 
-**Status:** ✅ Done (Step 18, `79715f1c7`).
-
 **Official link:** [Firebase Android release notes, July 21, 2025](https://firebase.google.com/support/release-notes/android)
 
 ### Android minSdk 23
@@ -99,8 +97,6 @@ The Kotlin code itself did not change: `FirebaseCrashlytics.getInstance()`, `rec
 Firebase ko ab Android 6+ chahiye, hum pehle se Android 7+ pe hain.
 :::
 
-**Status:** ➖ Nothing needed.
-
 ### Crashlytics: `KeyValueBuilder` constructor removed
 
 **Does not affect Grexa**
@@ -108,8 +104,6 @@ Firebase ko ab Android 6+ chahiye, hum pehle se Android 7+ pe hain.
 **In one line:** Crashlytics 20.0.0: *"Breaking Change: Removed deprecated public constructor `KeyValueBuilder(crashlytics: FirebaseCrashlytics)`."*
 
 **What it means for Grexa:** we searched `android/` and `lib/`: no `KeyValueBuilder`. Our Kotlin code sets keys one by one with `crashlytics.setCustomKey(...)`, which still exists.
-
-**Status:** ➖ Nothing needed.
 
 ### Dynamic Links and Vertex AI removed
 
@@ -119,8 +113,6 @@ Firebase ko ab Android 6+ chahiye, hum pehle se Android 7+ pe hain.
 
 **What it means for Grexa:** neither is in `pubspec.yaml` or `android/app/build.gradle`. Grexa's deep links use Android App Links / iOS universal links on `app.grexa.ai`, not Firebase Dynamic Links.
 
-**Status:** ➖ Nothing needed.
-
 ### Performance Monitoring Gradle plugin 2.0.0
 
 **Does not affect Grexa**
@@ -128,8 +120,6 @@ Firebase ko ab Android 6+ chahiye, hum pehle se Android 7+ pe hain.
 **In one line:** *"Breaking Change: Increased the following minimum required versions: Gradle: 7.3.3, Android Gradle Plugin (AGP): 7.0.0"*.
 
 **What it means for Grexa:** `android/settings.gradle` applies only the Crashlytics Gradle plugin (3.0.8) and google-services (4.6.0), not the Performance one. `firebase_performance` works without it. (We are on Gradle 9.5.0 and AGP 9.3.1 anyway.)
-
-**Status:** ➖ Nothing needed.
 
 ### FCM token APIs deprecated
 
@@ -163,8 +153,6 @@ Deprecated means "will be removed in a future major version". They still return 
 Push token lene ka purana tareeka abhi bhi chalta hai, bas "deprecated" likha hai. Jab FlutterFire naya tareeka laayega, tab alag PR mein badlenge.
 :::
 
-**Status:** ➖ Nothing now. Check on a real phone that push arrives. Revisit when FlutterFire moves to FID registration.
-
 ### Performance Monitoring uses OkHttp 4
 
 **Affects Grexa** (dependency only)
@@ -172,8 +160,6 @@ Push token lene ka purana tareeka abhi bhi chalta hai, bas "deprecated" likha ha
 **In one line:** Performance Monitoring 22.0.3 (BoM 34.5.0): *"Bumped dependency on OkHttp to v4.12.0 from v3.12.13."*
 
 **What it means for Grexa:** our app already adds OkHttp **4.12.0** itself (`implementation 'com.squareup.okhttp3:okhttp:4.12.0'` in `android/app/build.gradle`, used by `ApiClient.kt`). So the app had OkHttp 4.12.0 before and after, nothing moves.
-
-**Status:** ➖ Nothing needed.
 
 ### Keep rule with `<init>()`
 
@@ -187,8 +173,6 @@ Push token lene ka purana tareeka abhi bhi chalta hai, bas "deprecated" likha ha
 
 This one is not in the release notes; we read it from the published library files. Full story in [Step 18](./agp9-r8-firebase.md).
 
-**Status:** ✅ Done.
-
 ---
 
 ## iOS
@@ -201,8 +185,6 @@ This one is not in the release notes; we read it from the published library file
 
 **What it means for Grexa:** Flutter 3.50 already moved Grexa to iOS 15.0 (`ios/Podfile`: `platform :ios, '15.0'`, Step 12). So Firebase 12 drops nobody extra.
 
-**Status:** ➖ Nothing needed.
-
 ### Dynamic Links and old `Options` fields removed
 
 **Does not affect Grexa**
@@ -210,8 +192,6 @@ This one is not in the release notes; we read it from the published library file
 **In one line:** 12.0.0 removed `FirebaseDynamicLinks`, `Options.deepLinkURLScheme` (*"exclusively used by the Dynamic Links SDK"*), `Options.androidClientID` and `Options.trackingID`.
 
 **What it means for Grexa:** none of these are used in `ios/Runner` or `lib/`. FlutterFire builds the Firebase options from `GoogleService-Info.plist`, which does not need them.
-
-**Status:** ➖ Nothing needed.
 
 ### Analytics subspecs removed
 
@@ -221,8 +201,6 @@ This one is not in the release notes; we read it from the published library file
 
 **What it means for Grexa:** our `ios/Podfile` names none of these; `firebase_analytics` pulls the normal `FirebaseAnalytics` pod. In `Podfile.lock`, `GoogleAdsOnDeviceConversion` moved 2.1.0 → 3.7.0 by itself; it is a different pod that Analytics still uses.
 
-**Status:** ➖ Nothing needed.
-
 ### Swift package needs Swift 6.0
 
 **Does not affect Grexa**
@@ -230,8 +208,6 @@ This one is not in the release notes; we read it from the published library file
 **In one line:** 12.0.0: *"Breaking change: The Firebase Swift package now requires the Swift 6.0 toolchain (Xcode 16.2+)."*
 
 **What it means for Grexa:** this is only for the Swift Package Manager version. Grexa has SPM turned off and installs Firebase through CocoaPods (Step 13). Xcode is 27 on this machine and 26 in CI anyway.
-
-**Status:** ➖ Nothing needed.
 
 ### Remote Config empty after a device restore
 

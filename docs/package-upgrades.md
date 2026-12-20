@@ -6,7 +6,7 @@ description: Kotlin Gradle Plugin and NDK upgrades that the Flutter 3.50 Android
 
 # PR 1: Kotlin and NDK
 
-The main upgrade ([Upgrade steps](./steps.md)) only fixed what stopped a build or broke the app. Its Android build still prints two version warnings. This PR fixes those. Riverpod 3 and code generation are in [PR 2](./riverpod-3.md).
+After the [Upgrade guide](./steps.md), the Android build still prints two version warnings. This PR fixes those. Riverpod 3 and code generation are in [PR 2](./riverpod-3.md).
 
 **Branch:** `chore/flutter-3.50-package-upgrades`, created from `feat/flutter-3.50-upgrade`.
 
@@ -66,8 +66,6 @@ Potential fix: Your project's KGP version is typically defined in the plugins bl
 
 **Commit:** `Chore -> Kotlin Gradle Plugin 2.4.20`
 
-**Status:** ✅ Done
-
 ## Step P2: NDK 27.0.12077973 → 28.2.13676358
 
 **Command:** `fvm flutter build apk`
@@ -95,8 +93,6 @@ Fix this issue by using the highest Android NDK version (they are backward compa
 **Files changed:** `android/app/build.gradle` (1 line)
 
 **Commit:** `Chore -> NDK 28.2.13676358`
-
-**Status:** ✅ Done
 
 ## Result
 

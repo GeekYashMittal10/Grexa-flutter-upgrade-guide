@@ -120,8 +120,6 @@ Material widgets ab alag package se aate hain, ~894 files ka sirf import badla. 
 - `fvm flutter build apk --flavor dev -t lib/main_dev.dart`: ✅ `app-dev-release.apk (127.8MB)`. It is 2.3 MB bigger than before, because the app now carries both Flutter's built-in Material (still used by third-party packages) and `material_ui`.
 - Android emulator (debug): logged-in cold start → Home, then AI Leads, Chats, GBP, Campaigns, Bookings, booking calendar setup, App videos, Customers, Sale history, Media assets, media viewer. No red error and no *"No MaterialLocalizations found"* in the log.
 
-**Status:** ✅ Done in commit `faa1cf7b7` — *Chore -> Flutter 3.50: material_ui and cupertino_ui, Matrix4 translateByDouble/scaleByDouble*
-
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui)
 
 ## Matrix4 translate and scale
@@ -162,8 +160,6 @@ return Matrix4.identity()
 Gradient ghumane wale function ke naam badle. Purane function andar se yahi numbers lagate the, humne bas likh diye. Gradient bilkul same dikhega.
 :::
 
-**Status:** ✅ Done in commit `faa1cf7b7`
-
 ## Raised minimum Android build tool versions
 
 **Affects Grexa**
@@ -175,8 +171,6 @@ Gradient ghumane wale function ke naam badle. Purane function andar se yahi numb
 :::tip[Seedhi baat]
 Android build tools pehle hi update ho chuke hain.
 :::
-
-**Status:** ✅ Done, see [Upgrade steps](../steps.md) Steps 4–5 and [Kotlin and NDK](../package-upgrades.md)
 
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/android-build-tool-minimum-versions)
 

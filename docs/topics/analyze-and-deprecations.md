@@ -53,9 +53,9 @@ The 85 warnings are the same on both. The difference is new infos:
 
 Also, 26 `deprecated_member_use_from_same_package` infos that `master` shows (our own deprecated `primary` color) are no longer reported on 3.50.
 
-## Why we did not fix them in the upgrade
+## Do they break the app?
 
-All of these are infos. The app builds and runs with them. This branch only takes changes that fix a build error, a runtime error, or a breaking change, so deprecations are cleaned up in separate PRs.
+All of these are infos. The app builds and runs with them.
 
 ## How to explain it to someone
 

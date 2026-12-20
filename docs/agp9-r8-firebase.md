@@ -324,8 +324,6 @@ git push --force-with-lease origin \
 git fetch origin && git checkout <branch> && git reset --hard origin/<branch>
 ```
 
-**Status:** ✅ Done.
-
 ## Official links
 
 - [AGP 9 release notes: `android.r8.strictFullModeForKeepRules`](https://developer.android.com/build/releases/agp-9-0-0-release-notes)

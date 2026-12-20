@@ -98,8 +98,6 @@ Pehle har radio button ko batana padta tha "kaunsa selected hai" aur "tap pe kya
 
 **Result:** `fvm flutter analyze` 0 errors; the 50 `groupValue` / `onChanged` notes are gone. Dev APK builds.
 
-**Status:** ✅ Done in commit `ad5dabee7`, ⏳ QA of the radio lists
-
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/radio-api-redesign)
 
 ## TickerMode.getNotifier deprecated
@@ -139,8 +137,6 @@ static bool isVisible(Element element) {
 "Screen dikh rahi hai ya nahi" poochhne ka function naam badal gaya. Jawab wahi milta hai.
 :::
 
-**Status:** ✅ Done in commit `ad5dabee7` — *Chore -> Flutter 3.35: Radio to RadioGroup, TickerMode.getValuesNotifier*
-
 ## Hidden Visibility widgets can no longer take focus
 
 **Affects Grexa**
@@ -171,8 +167,6 @@ No change.
 Chhupe hue buttons ab keyboard se select nahi honge. Ye sahi hai, isliye kuch nahi badla.
 :::
 
-**Status:** ➖ Nothing to do
-
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/visibility-maintainfocusability)
 
 ## Flutter now sets default abiFilters
@@ -191,8 +185,6 @@ Chhupe hue buttons ab keyboard se select nahi honge. Ye sahi hai, isliye kuch na
 APK mein teen tarah ke processors ka code jaata hai, sab real phones cover hain. Humein kuch nahi karna.
 :::
 
-**Status:** ➖ Nothing to do
-
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/default-abi-filters-android)
 
 ## Component theme normalization
@@ -206,7 +198,5 @@ APK mein teen tarah ke processors ka code jaata hai, sab real phones cover hain.
 :::tip[Seedhi baat]
 Text field ka theme abhi bhi bina kisi warning ke chal raha hai, isliye haath nahi lagaya.
 :::
-
-**Status:** ➖ Nothing to do
 
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/component-theme-normalization-updates)
