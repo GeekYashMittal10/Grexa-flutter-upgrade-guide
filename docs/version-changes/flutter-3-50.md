@@ -1,45 +1,39 @@
 ---
 sidebar_position: 7
 title: Flutter 3.50
-description: Material and Cupertino move to their own packages, Android build tools were raised (done), and Matrix4 helpers are renamed.
+description: Material and Cupertino move to their own packages, Android build tools are raised, and Matrix4 helpers are renamed.
 ---
 
 # Flutter 3.50
 
-Flutter 3.50 has 9 official breaking changes. 3 touch Grexa: one needs the biggest code change of this PR, one was done already, one only needs a deep-link check. A package that Flutter 3.50 raised (`vector_math`) adds one more small change.
+Flutter 3.50 has 9 official breaking changes. 3 touch Grexa. A package that Flutter 3.50 raised (`vector_math`) adds one more small change.
 
 ## At a glance
 
-| Change | Affects Grexa? | What we do |
+| Change | Affects Grexa? | What we did |
 |---|---|---|
-| [Migrate to standalone `material_ui` and `cupertino_ui`](#standalone-material_ui-and-cupertino_ui) | **Yes** | ✅ Commit 5 (`faa1cf7b7`): 894 imports + 2 packages + localization delegates |
-| [Matrix4 `translate` / `scale` renamed](#matrix4-translate-and-scale) (package, not on the official list) | **Yes** | ✅ Commit 5 (`faa1cf7b7`): 3 calls in `gradient_constants.dart` |
-| [Raised minimum Android build tool versions](#raised-minimum-android-build-tool-versions) | **Yes** | ✅ Done: Gradle, AGP in the main upgrade; Kotlin in the Kotlin PR |
-| [Stricter Android `Intent` verification](#stricter-android-intent-verification) | **Yes** (deep links) | 🔍 Check deep links; no code change |
-| Flutter Gradle Plugin uses the AGP Variant API | No | ➖ Our Gradle files don't touch `applicationVariants` or version codes; the build passes |
-| Restrict Android engine flags in release mode | No | ➖ No engine flags in the manifest or native code |
-| `DropdownButtonFormField` gets `enabled`, `onChanged` optional | No | ➖ We don't use `DropdownButtonFormField` |
-| Soft hyphens render at line breaks | No | ➖ No soft hyphen character (U+00AD) in code or translations |
-| Web `viewport-fit=cover` SafeArea support | No | ➖ `web/index.html` has no `viewport-fit=cover` |
-| `WidgetSpan` order in right-to-left text | No | ➖ All 13 app languages are left-to-right |
+| [Migrate to standalone `material_ui` and `cupertino_ui`](#standalone-material_ui-and-cupertino_ui) | **Yes** | 894 imports changed, 2 packages added, translation helpers added |
+| [Matrix4 `translate` / `scale` renamed](#matrix4-translate-and-scale) (package, not on the official list) | **Yes** | 3 calls in `gradient_constants.dart` renamed |
+| [Raised minimum Android build tool versions](#raised-minimum-android-build-tool-versions) | **Yes** | Gradle, AGP and Kotlin raised |
+| [Stricter Android `Intent` verification](#stricter-android-intent-verification) | **Yes** (deep links) | No code change |
+| Flutter Gradle Plugin uses the AGP Variant API | No | Nothing, see below |
+| Restrict Android engine flags in release mode | No | Nothing |
+| `DropdownButtonFormField` gets `enabled`, `onChanged` optional | No | Nothing |
+| Soft hyphens render at line breaks | No | Nothing |
+| Web `viewport-fit=cover` SafeArea support | No | Nothing |
+| `WidgetSpan` order in right-to-left text | No | Nothing |
 
 ## Standalone material_ui and cupertino_ui
 
-**Affects Grexa**
+**What changed:** Material widgets (`Scaffold`, `ElevatedButton`, `ListTile`, `showDialog`, …) and Cupertino (iOS-style) widgets moved out of the Flutter SDK into their own packages, `material_ui` and `cupertino_ui`. Before, they came with Flutter: `import 'package:flutter/material.dart';`. Now they come from packages: `import 'package:material_ui/material_ui.dart';`. The old import still works on 3.50 but is deprecated.
 
-**In one line:** Material widgets (`Scaffold`, `ElevatedButton`, `ListTile`, `showDialog`, …) and Cupertino (iOS-style) widgets moved out of the Flutter SDK into their own packages, `material_ui` and `cupertino_ui`.
-
-**Before:** They came with Flutter: `import 'package:flutter/material.dart';`.
-
-**After:** They come from packages: `import 'package:material_ui/material_ui.dart';`. The old import still works on 3.50 but is deprecated. Flutter can update them separately from the SDK.
+**Why Flutter changed it:** as separate packages, Flutter can update Material and Cupertino separately from the SDK.
 
 **What it means for Grexa:**
 
-- **Developers:** about 890 files import `material.dart` and 4 import `cupertino.dart`. They are the ~894 blue "deprecated" notes in the editor. Every one changes to the new import. `material_ui` 1.14.0 and `cupertino_ui` 1.1.8 are already in `pubspec.lock` (Riverpod 3.5 brought them in); they are added to `pubspec.yaml` as direct packages.
+- **Code:** about 890 files import `material.dart` and 4 import `cupertino.dart`. They are the ~894 blue "deprecated" notes in the editor. Every one changes to the new import. `material_ui` 1.14.0 and `cupertino_ui` 1.1.8 are already in `pubspec.lock` (Riverpod 3.5 brought them in); they are added to `pubspec.yaml` as direct packages.
 - **Translations:** see [the translations part](#translations-localizationsdelegates) below.
 - **Users:** no change. The widgets are the same code, only shipped from a different package.
-
-**Example from Grexa:**
 
 **Before**
 
@@ -116,24 +110,20 @@ Material widgets ab alag package se aate hain, ~894 files ka sirf import badla. 
 ### Result
 
 - `fvm flutter analyze`: 0 errors. Deprecation notes: 894 import notes → 0. Left: 2 in the generated `app_localizations.dart`.
-- `fvm flutter build apk --flavor dev -t lib/main_dev.dart`: ✅ `app-dev-release.apk (127.8MB)`. It is 2.3 MB bigger than before, because the app now carries both Flutter's built-in Material (still used by third-party packages) and `material_ui`.
-- Android emulator (debug): logged-in cold start → Home, then AI Leads, Chats, GBP, Campaigns, Bookings, booking calendar setup, App videos, Customers, Sale history, Media assets, media viewer. No red error and no *"No MaterialLocalizations found"* in the log.
+- The dev APK is 2.3 MB bigger than before, because the app now carries both Flutter's built-in Material (still used by third-party packages) and `material_ui`.
 
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui)
 
 ## Matrix4 translate and scale
 
-**Affects Grexa**
+**What changed:** a `Matrix4` describes how to move, turn or stretch something on screen. Flutter 3.50 raised the `vector_math` package from 2.1.4 to 2.4.4, which renamed `translate` (move) and `scale` (stretch) to `translateByDouble` and `scaleByDouble`, with every number written out.
 
-**In one line:** A `Matrix4` describes how to move, turn or stretch something on screen. Flutter 3.50 raised the `vector_math` package from 2.1.4 to 2.4.4, which renamed `translate` (move) and `scale` (stretch) to `translateByDouble` and `scaleByDouble`, with every number written out.
+- `translate(x, y)` meant "move by x, y, and 0 in depth" → now `translateByDouble(x, y, 0, 1)`.
+- `scale(x, y)` meant "stretch by x, y, and **x** in depth" (vector_math: `scaleByDouble(x, y ?? x, z ?? x, 1.0)`) → now `scaleByDouble(x, y, x, 1)`.
 
-**Before:** `translate(x, y)` meant "move by x, y, and 0 in depth". `scale(x, y)` meant "stretch by x, y, and **x** in depth" (vector_math: `scaleByDouble(x, y ?? x, z ?? x, 1.0)`).
+**What it means for Grexa:** `gradient_constants.dart` uses them to rotate a gradient.
 
-**After:** the same calls with all four numbers written: `translateByDouble(x, y, 0, 1)` and `scaleByDouble(x, y, x, 1)`.
-
-**What it means for Grexa:** `gradient_constants.dart` uses them to rotate a gradient. The new calls give exactly the same matrix.
-
-**Example from Grexa:**
+**What we did and why:** wrote the new calls with the same numbers the old ones used inside, so they give exactly the same matrix.
 
 **Before**
 
@@ -161,11 +151,9 @@ Gradient ghumane wale function ke naam badle. Purane function andar se yahi numb
 
 ## Raised minimum Android build tool versions
 
-**Affects Grexa**
+**What changed:** Flutter 3.50 refuses to build with older Android build tools: it needs Gradle 9.3.1+, AGP 9.1.1+ and Kotlin 2.4.10+, and warns below Gradle 9.5.0, AGP 9.3.1 and Kotlin 2.4.20.
 
-**In one line:** Flutter 3.50 refuses to build with older Android build tools: it needs Gradle 9.3.1+, AGP 9.1.1+ and Kotlin 2.4.10+, and warns below Gradle 9.5.0, AGP 9.3.1 and Kotlin 2.4.20.
-
-**What it means for Grexa:** all done. Gradle 8.9 → 9.5.0 and AGP 8.7.2 → 9.3.1 in the main upgrade; Kotlin 2.1.0 → 2.4.20 in the Kotlin PR.
+**What we did:** Gradle 8.9 → 9.5.0 and AGP 8.7.2 → 9.3.1 ([Upgrade guide](../steps.md), Steps 4–5); Kotlin 2.1.0 → 2.4.20 ([Kotlin and NDK](../package-upgrades.md)).
 
 :::tip[Seedhi baat]
 Android build tools pehle hi update ho chuke hain.
@@ -175,9 +163,9 @@ Android build tools pehle hi update ho chuke hain.
 
 ## Stricter Android Intent verification
 
-**Affects Grexa**
+**What changed:** an **Intent** is Android's message for "open this app/screen". In release builds, Flutter now ignores the special extras `route` and `dart_entrypoint` unless the Intent comes from the app itself.
 
-**In one line:** An **Intent** is Android's message for "open this app/screen". In release builds, Flutter now ignores the special extras `route` and `dart_entrypoint` unless the Intent comes from the app itself, so other apps cannot push our app to a hidden screen.
+**Why Flutter changed it:** so other apps cannot push our app to a hidden screen.
 
 **What it means for Grexa:** our native Android code never sends these extras. Links into the app come through normal deep links (`<intent-filter>` for `https://` and `app://` in `AndroidManifest.xml`), which still work. Nothing to change.
 
@@ -186,3 +174,14 @@ Bahar ki apps ab chupke se hamari app ki koi bhi screen nahi khol sakti. Hum ye 
 :::
 
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/stricter-android-entrypoint-intent-verification)
+
+## Not used by Grexa
+
+| Change | Why it does not affect us |
+|---|---|
+| Flutter Gradle Plugin uses the AGP Variant API | Our Gradle files don't touch `applicationVariants` or version codes; the build passes |
+| Restrict Android engine flags in release mode | No engine flags in the manifest or native code |
+| `DropdownButtonFormField` gets `enabled`, `onChanged` optional | We don't use `DropdownButtonFormField` |
+| Soft hyphens render at line breaks | No soft hyphen character (U+00AD) in code or translations |
+| Web `viewport-fit=cover` SafeArea support | `web/index.html` has no `viewport-fit=cover` |
+| `WidgetSpan` order in right-to-left text | All 13 app languages are left-to-right |

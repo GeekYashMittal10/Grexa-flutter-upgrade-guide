@@ -75,6 +75,11 @@ const config: Config = {
           label: 'Docs',
         },
         {
+          to: '/package-checker',
+          label: 'Package checker',
+          position: 'left',
+        },
+        {
           href: 'https://docs.flutter.dev/release/breaking-changes',
           label: 'Official breaking changes',
           position: 'right',

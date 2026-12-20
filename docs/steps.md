@@ -1148,30 +1148,6 @@ Only changes that fix a build error, a launch failure or a crash caused by the u
 
 **Left for later (warnings only):** Kotlin plugin 2.1.0 → 2.4.20, NDK 27 → 28.2, built-in Kotlin, Swift Package Manager, the 942 deprecation notes (`material_ui` etc.), `l10n.yaml` `synthetic-package`, Wasm.
 
-## Commits on the branch
-
-`feat/flutter-3.50-upgrade`, 14 commits on top of `master` (`44d03c5f6`), one per step. Step 3 changed no files, and Steps 8 and 9 share one rule in `android/build.gradle`, so they are one commit. Not pushed yet.
-
-| Step | Commit | Message | Files |
-|---|---|---|---|
-| 1 | `efa435ec2` | Chore -> Pin Flutter 3.50.0 with FVM | `.fvmrc`, `.gitignore` |
-| 2 | `3678c27ab` | Chore -> Resolve packages on Flutter 3.50.0 | `analysis_options.yaml`, `pubspec.lock` |
-| 4 | `2b0fadfe9` | Chore -> Gradle 9.5.0 for Flutter 3.50 | `gradle-wrapper.properties`, `android/app/build.gradle` (minSdk), `android/gradle.properties` |
-| 5 | `4ef9e1661` | Chore -> Android Gradle Plugin 9.3.1 for Flutter 3.50 | `android/settings.gradle` |
-| 6 | `0693de16a` | Fix -> Enable resValues for AGP 9 flavor app names | `android/app/build.gradle` |
-| 7 | `4529515a5` | Fix -> file_picker 10.3.10 for AGP 9 JVM target | `pubspec.lock` |
-| 8, 9 | `5aaebc64b` | Fix -> compileSdk 35 for insta_assets_crop and cronet_http on AGP 9 | `android/build.gradle` |
-| 10 | `91aba227f` | Fix -> webengage_flutter_android 2.1.0 for AGP 9 | `pubspec.lock` |
-| 11 | `b9d9d8f69` | Fix -> Crashlytics Gradle plugin 3.0.8 and google-services 4.6.0 for Gradle 9 | `android/settings.gradle` |
-| 12 | `38424236e` | Chore -> iOS 15 minimum for Flutter 3.50 | `Podfile`, `Podfile.lock`, `project.pbxproj`, `AppFrameworkInfo.plist` |
-| 13 | `32324b387` | Fix -> Disable Swift Package Manager to avoid duplicate WebEngage | `pubspec.yaml` |
-| 15 | `254f66508` | Fix -> Migrate iOS app to UIScene for iOS 27 | `AppDelegate.swift`, `Info.plist` |
-| 16 | `a7661e983` | Fix -> flutter_contacts 2.6.4 for UIScene start-up crash | `pubspec.yaml`, `pubspec.lock`, `Podfile.lock`, `contact_book.dart`, `permission_service.dart` |
-| 17 | `36cdcd644` | Chore -> CI on Flutter 3.50.0 | 4 files in `.github/workflows/` |
-| 18 | `79715f1c7` | Fix -> FlutterFire 4.x for AGP 9 R8 strict keep rules | `pubspec.yaml`, `pubspec.lock`, `android/app/build.gradle`, `ios/Podfile.lock` |
-
-In total: 22 files, 154 lines added, 91 removed, compared with `master`.
-
 ## CI must use Flutter 3.50.0 (done in Step 17)
 
 All four workflows that install Flutter still pin an old version:
@@ -1212,4 +1188,3 @@ sed -i '' "s/flutter-version: '3.32.6'/flutter-version: '3.50.0'/" .github/workf
 
 Nothing else in the workflows needed a change: Android CI already uses Java 17, Gradle comes from the wrapper, and iOS CI's Xcode 26 meets Flutter 3.50's minimum (15).
 
-**Commit:** `36cdcd644` Chore -> CI on Flutter 3.50.0

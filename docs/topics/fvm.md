@@ -21,7 +21,7 @@ Normally there is one Flutter installed on a laptop. If we upgrade it to 3.50.0,
 
 ## In Grexa
 
-| | `master` | `feat/flutter-3.50-upgrade` |
+| | Before the upgrade | After the upgrade |
 |---|---|---|
 | `.fvmrc` | none | `"flutter": "3.50.0"` |
 | Command | `flutter …` | `fvm flutter …` |

@@ -1,33 +1,26 @@
 ---
 sidebar_position: 3
 title: Flutter 3.38
-description: SnackBars with a button stopped closing by themselves, Android screens animate differently, and iOS moved to UIScene (already done).
+description: SnackBars with a button stopped closing by themselves, Android screens animate differently, and iOS moved to UIScene.
 ---
 
 # Flutter 3.38
 
-Flutter 3.38 has 6 official breaking changes. 4 touch Grexa: one needs a code change in this PR, one was already done in the main upgrade, two need nothing.
+One change needs code in Grexa (SnackBar). UIScene is handled in the [Upgrade guide](../steps.md) (Steps 14–16). Two more touch Grexa but need nothing.
 
 ## At a glance
 
-| Change | Affects Grexa? | What we do |
+| Change | Affects Grexa? | What we did |
 |---|---|---|
-| [SnackBar with action no longer auto-dismisses](#snackbar-with-action-no-longer-auto-dismisses) | **Yes** | ✅ Commit 3 (`6511f68ad`): `persist: false` in our SnackBar helper |
-| [UISceneDelegate adoption](#uiscenedelegate-adoption) | **Yes** | ✅ Done in the main upgrade (Steps 14–16) |
-| [Default Android page transition changed](#default-android-page-transition-changed) | **Yes** | ➖ Keep the new animation |
-| [Overlay lookup and `OverlayPortal` changes](#overlay-lookup-and-overlayportal-changes) | **Yes** (`Overlay.of`) | ➖ Nothing needed: we have no `LookupBoundary` |
-| `CupertinoDynamicColor` wide gamut | No | ➖ We don't use `CupertinoDynamicColor` |
-| Deprecate `SemanticsProperties.focusable` | No | ➖ We don't set `focusable` |
+| [SnackBar with action no longer auto-dismisses](#snackbar-with-action-no-longer-auto-dismisses) | Yes | Added `persist: false` in our SnackBar helper |
+| [UISceneDelegate adoption](#uiscenedelegate-adoption) | Yes | Migrated by hand, see [Upgrade guide](../steps.md) Steps 14–16 |
+| [Default Android page transition changed](#default-android-page-transition-changed) | Yes | Kept the new animation |
+| [Overlay lookup and `OverlayPortal` changes](#overlay-lookup-and-overlayportal-changes) | Yes (`Overlay.of`) | Nothing: we have no `LookupBoundary` |
+| Everything else in 3.38 | No | Nothing, see [Not used by Grexa](#not-used-by-grexa) |
 
 ## SnackBar with action no longer auto-dismisses
 
-**Affects Grexa**
-
-**In one line:** A SnackBar is the small message bar at the bottom of the screen. If it has a button (an `action`), it now stays on screen until the user taps or swipes it away.
-
-**Before:** A SnackBar with a `SnackBarAction` hid itself after its `duration`, like any other SnackBar.
-
-**After:** It stays until dismissed. A new `persist` setting decides:
+**What changed:** a SnackBar is the small message bar at the bottom of the screen. Before, a SnackBar with a button (`SnackBarAction`) hid itself after its `duration`, like any other SnackBar. Now, if it has a button, it stays on screen until the user taps or swipes it away. A new `persist` setting decides:
 
 | `persist` | Meaning |
 |---|---|
@@ -35,16 +28,16 @@ Flutter 3.38 has 6 official breaking changes. 4 touch Grexa: one needs a code ch
 | `true` | Always stays |
 | `false` | Hides after `duration`, even with a button (the old behaviour) |
 
-**What it means for Grexa:** Every SnackBar in Grexa goes through one helper, `SnackbarMessage.show` in `lib/src/utils/snackbar_message.dart`. Two messages pass a button:
+**What it means for Grexa:** every SnackBar in Grexa goes through one helper, `SnackbarMessage.show` in `lib/src/utils/snackbar_message.dart`. It is the only place in `lib/` that builds a `SnackBar`. Two messages pass a button:
 
 | Message | Button | Where |
 |---|---|---|
 | "File Downloaded successfully" | Open File | `common/file_handler/file_handler_utils.dart` |
 | Pending media upload | View status | `features/gbp/presentation/gbp_controller.dart` |
 
-Without a fix, both would stay on screen until the user swiped them away. Adding `persist: false` in the helper brings back the old behaviour for every SnackBar. Messages that use `disableAutoDismissDuration` keep their 365-day duration, so they still stay, as before.
+Without a fix, both would stay on screen until the user swiped them away.
 
-**Example from Grexa:**
+**What we did and why:** added `persist: false` in the helper. One line brings back the old behaviour for every SnackBar. Messages that use `disableAutoDismissDuration` keep their 365-day duration, so they still stay, as before.
 
 **Before (Flutter 3.32)**
 
@@ -71,39 +64,29 @@ Without a fix, both would stay on screen until the user swiped them away. Adding
 Button wala SnackBar ab apne aap nahi hatta. Humne ek hi shared helper mein `persist: false` daal diya, isliye Grexa ke sab messages pehle jaise apne time pe hat jaayenge.
 :::
 
-**Checked:** `SnackbarMessage.show` is the only place in `lib/` that builds a `SnackBar`, so this one line covers every message.
-
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/snackbar-with-action-behavior-update)
 
 ## UISceneDelegate adoption
 
-**Affects Grexa**
+**What changed:** on iOS, the app window now belongs to a **scene delegate** instead of the app delegate. Before, one `AppDelegate` did everything, including owning the window and registering plugins in `didFinishLaunchingWithOptions`. Now a `SceneDelegate` owns the window, plugins are registered in `didInitializeImplicitFlutterEngine`, and `Info.plist` names the scene delegate. Apps built with Xcode 27 that do not switch do not open.
 
-**In one line:** On iOS, the app window now belongs to a "scene delegate" instead of the app delegate. Apps built with Xcode 27 that do not switch do not open.
+**What it means for Grexa:** our `AppDelegate` is customised (WebEngage, downloads, notifications), so Flutter could not migrate it automatically.
 
-**Before:** One `AppDelegate` did everything, including owning the window and registering plugins in `didFinishLaunchingWithOptions`.
-
-**After:** A `SceneDelegate` owns the window, plugins are registered in `didInitializeImplicitFlutterEngine`, and `Info.plist` names the scene delegate.
-
-**What it means for Grexa:** Our `AppDelegate` is customised (WebEngage, downloads, notifications), so Flutter could not migrate it automatically. It was done by hand in the main upgrade, and `flutter_contacts` was raised to 2.6.4 because 1.x crashed at start-up with UIScene.
+**What we did and why:** migrated it by hand, and raised `flutter_contacts` to 2.6.4 because 1.x crashed at start-up with UIScene. Full steps in the [Upgrade guide](../steps.md) (Steps 14–16) and [UIScene](../topics/uiscene.md).
 
 :::tip[Seedhi baat]
-iOS ka naya start-up system pehle hi upgrade mein laga diya tha. Is PR mein kuch nahi.
+iOS ka naya start-up system hai. Hamara AppDelegate custom hai, isliye haath se migrate kiya.
 :::
 
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/uiscenedelegate)
 
 ## Default Android page transition changed
 
-**Affects Grexa**
+**What changed:** a page transition is the animation when a new screen opens. On Android the default changed from "zoom" (`ZoomPageTransitionsBuilder`, 300 ms, the new screen zooms in) to "predictive back" (`PredictiveBackPageTransitionsBuilder`, 450 ms, fades forward when opening and matches Android's back-swipe preview on Android 14+).
 
-**In one line:** A page transition is the animation when a new screen opens. On Android the default changed from "zoom" (300 ms) to "predictive back" (fade forward, 450 ms).
+**What it means for Grexa:** we don't set `pageTransitionsTheme`, so Android screens now open with the new animation. Nothing breaks; it looks slightly different and a bit slower.
 
-**Before:** `ZoomPageTransitionsBuilder`: the new screen zooms in.
-
-**After:** `PredictiveBackPageTransitionsBuilder`: matches Android's back-swipe preview (Android 14+), and fades forward when opening.
-
-**What it means for Grexa:** We don't set `pageTransitionsTheme`, so Android screens now open with the new animation. Nothing breaks; it looks slightly different and a bit slower. We keep it because it matches how Android's own back gesture shows the previous screen. If product wants the old look, it is one setting in the theme:
+**What we did and why:** kept the new animation, because it matches how Android's own back gesture shows the previous screen. The old look is one setting in the theme, if ever needed:
 
 ```dart
 pageTransitionsTheme: const PageTransitionsTheme(
@@ -119,18 +102,21 @@ Android pe nayi screen khulne ka animation thoda alag dikhega. Humne naya hi rak
 
 ## Overlay lookup and OverlayPortal changes
 
-**Affects Grexa**
+**What changed:** an overlay is a layer that floats above the screen (dropdowns, autocomplete lists). `Overlay.of(context)` finds that layer. Before, it searched past any `LookupBoundary` (a "fence" in the widget tree). Now it stops at one. `OverlayPortal.targetsRootOverlay` is also deprecated.
 
-**In one line:** An overlay is a layer that floats above the screen (dropdowns, autocomplete lists). `Overlay.of(context)` finds that layer; it now stops at a `LookupBoundary` (a "fence" in the widget tree).
+**What it means for Grexa:** `Overlay.of` is used in `app_time_dropdown_picker_widget.dart` and `google_places_autocomplete_widget.dart`.
 
-**Before:** `Overlay.of` searched past any `LookupBoundary`.
-
-**After:** It stops at one. `OverlayPortal.targetsRootOverlay` is also deprecated.
-
-**What it means for Grexa:** `Overlay.of` is used in `app_time_dropdown_picker_widget.dart` and `google_places_autocomplete_widget.dart`. Our code has no `LookupBoundary` and no `targetsRootOverlay`, so they find the same layer as before.
+**What we did and why:** nothing. Our code has no `LookupBoundary` and no `targetsRootOverlay`, so they find the same layer as before.
 
 :::tip[Seedhi baat]
 Grexa mein `LookupBoundary` hai hi nahi, isliye time picker aur address autocomplete pehle jaise khulenge.
 :::
 
 [Read the official note →](https://docs.flutter.dev/release/breaking-changes/deprecate-overlay-portal-targets-root)
+
+## Not used by Grexa
+
+| Change | Why nothing to do |
+|---|---|
+| `CupertinoDynamicColor` wide gamut | We don't use `CupertinoDynamicColor` |
+| Deprecate `SemanticsProperties.focusable` | We don't set `focusable` |
