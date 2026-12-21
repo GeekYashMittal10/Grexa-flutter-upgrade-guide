@@ -55,7 +55,7 @@ Flutter 3.32.8 se 3.50.0 pe gaye. Saath mein Android/iOS ke build tools, Firebas
 | `envied` | 1.2.0 | 1.3.11 | Reads API keys at build time |
 | `equatable`, `intl`, `json_annotation` | 2.0.7, 0.20.2, 4.9.0 | 2.1.0, 0.20.3, 4.12.0 | Small updates |
 
-Not changed: PostHog, Clarity, WebEngage iOS, `just_audio`, `video_player`, `image_picker`, `speech_to_text`, `call_log`, `flutter_downloader`, `flutter_local_notifications`, `permission_handler`, `in_app_review`, `share_plus`, `crop_image`, `pdfx`, Shorebird config. They still need a smoke test, because they now run on new Flutter and new Android/iOS build tools.
+Not changed: PostHog, Clarity, WebEngage iOS, `just_audio`, `video_player`, `image_picker`, `speech_to_text`, `call_log`, `flutter_downloader`, `flutter_local_notifications`, `permission_handler`, `in_app_review`, `share_plus`, `crop_image`, `pdfx`. They still need a smoke test, because they now run on new Flutter and new Android/iOS build tools.
 
 ### Code changes that can affect behaviour
 
@@ -107,6 +107,16 @@ Mark each one on Android (A), iOS (I) and web (W). "—" means it does not apply
 | 2.4 | Logout, then login as another user: no old user's data | ☐ | ☐ | ☐ |
 | 2.5 | Role-based screens: owner/admin vs manager/staff see the right tabs | ☐ | ☐ | ☐ |
 | 2.6 | Change language: texts change in all screens, including dialogs and date pickers | ☐ | ☐ | ☐ |
+| 2.7 | **Auth redirect link** (`/auth-redirect?authToken=…&orgId=…&redirectUrl=…`) while logged out: app logs in to that org and opens the `redirectUrl` screen | ☐ | ☐ | ☐ |
+| 2.8 | Same link while already logged in to the **same org**: opens the screen directly, no login screen flash | ☐ | ☐ | ☐ |
+| 2.9 | Link for a **different org** than the one logged in: switches to that org and opens the screen with its data | ☐ | ☐ | ☐ |
+| 2.10 | Link with `locationId`: the right location is selected after opening | ☐ | ☐ | ☐ |
+| 2.11 | `redirectUrl` to another website (not `app.grexa.ai`): opens in the browser, app lands on Home | ☐ | ☐ | ☐ |
+| 2.12 | Expired token, or an org the user is not part of: goes to the login screen, no endless spinner | ☐ | ☐ | ☐ |
+| 2.13 | Auth redirect link with the app killed and with the app in the background | ☐ | ☐ | — |
+| 2.14 | Web: after the link opens, **refresh** the page and press **back**: no second login, no loop back to the spinner | — | — | ☐ |
+
+For 2.7–2.14, ask the backend team for fresh auth redirect links for the test org (dev or prod, matching the build). The token in the link expires, so get new links on the day of testing. For 2.12, ask for one link with an expired token and one for an org the test user is not part of.
 
 ### 3. Navigation and deep links
 
@@ -147,7 +157,6 @@ Mark each one on Android (A), iOS (I) and web (W). "—" means it does not apply
 | 5.10 | **Microsoft Clarity** | Session recording shows screens in the right order | ☐ | ☐ | ☐ |
 | 5.11 | **Google Places** | Address autocomplete shows suggestions and fills the address | ☐ | ☐ | ☐ |
 | 5.12 | **In-app review** | Rating prompt flow: skip / rate / cancel all behave as before | ☐ | ☐ | — |
-| 5.13 | **Shorebird** | A new Shorebird **release** is made with 3.50.0. Old patches do not apply to this build | ☐ | ☐ | — |
 
 ### 6. Contacts, calls and permissions
 
@@ -224,6 +233,7 @@ Mark each one on Android (A), iOS (I) and web (W). "—" means it does not apply
 ### Web
 
 - Login and **organisation search** crashed on web during the upgrade (Riverpod 3). Test them first.
+- Auth redirect links (2.7–2.14) run login, org switch and navigation together. On web also test refresh and back after the link opens (2.14).
 - File picking, image crop and downloads behave differently on web. Test them on web too.
 - Push on web needs browser notification permission.
 - Developers: `flutter run -d chrome` can time out on large apps in 3.50.0 ([webdev#2883](https://github.com/dart-lang/webdev/issues/2883)). Not a user issue.
