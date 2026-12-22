@@ -229,6 +229,8 @@ Riverpod 2 ignored `state = …` on a disposed notifier. Riverpod 3 throws. So w
 
 The rule for new code: after every `await` in a notifier, check `if (!ref.mounted) return;` before using `ref` or `state`.
 
+Two more errors of this kind were found later while testing the Customers screens: see [Riverpod 3 fixes from testing](./riverpod-3-fixes.md).
+
 ## Behaviour that changes in Riverpod 3
 
 | Change | Effect on Grexa |
