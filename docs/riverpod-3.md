@@ -229,7 +229,7 @@ Riverpod 2 ignored `state = …` on a disposed notifier. Riverpod 3 throws. So w
 
 The rule for new code: after every `await` in a notifier, check `if (!ref.mounted) return;` before using `ref` or `state`.
 
-Two more errors of this kind were found later while testing the Customers screens: see [Riverpod 3 fixes from testing](./riverpod-3-fixes.md).
+Two more errors of this kind were found later while testing the Customers screens: see [Riverpod 3 fixes from testing](./riverpod-3-fixes.md). The GBP post editor error and the fix for every controller with the same problem: see [Riverpod 3: disposed ref fixes](./riverpod-3-disposed-ref-fixes.md).
 
 ## Behaviour that changes in Riverpod 3
 
